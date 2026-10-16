@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Late-onset toxicity with the TITE-BOIN design</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Late-onset toxicity with the TITE-BOIN
+design</h1>
+
+
+
+<div id="why-a-time-to-event-design" class="section level2">
+<h2>Why a time-to-event design</h2>
+<p>The BOIN design needs every patient’s outcome before the next cohort
+is dosed. When toxicity can appear late in a long assessment window, or
+patients arrive faster than they can be assessed, that means repeatedly
+suspending accrual. The time-to-event BOIN (TITE-BOIN) design treats new
+patients while earlier ones are still being followed, and uses the
+follow-up time of these pending patients. Two ways of doing so are
+available through <code>method</code>: the single mean imputation of
+Yuan et al. (2018), the default, and the effective sample size of Lin
+and Yuan (2020).</p>
+</div>
+<div id="the-decision-table" class="section level2">
+<h2>The decision table</h2>
+<p>The decision table now depends on three counts, the patients treated,
+the DLTs observed and the patients pending, and in some states on the
+standardized total follow-up time (STFT) of the pending patients, their
+total follow-up divided by the length of the window. The table for a
+target of 0.2 is Table 1 of Yuan et al. (2018), which the package
+reproduces entry by entry.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>tite <span class="ot">&lt;-</span> <span class="fu">tite_boin_decision_table</span>(<span class="at">target =</span> <span class="fl">0.2</span>, <span class="at">max_n =</span> <span class="dv">15</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">print</span>(tite, <span class="at">cohort_size =</span> <span class="dv">3</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN decision table with target 0.2</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; Method: single mean imputation (Yuan et al., 2018); boundaries refer to STFT</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Pending Escalate Stay    De-escalate</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;  3        0    &lt;= 1    Y                           </span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt;  3        0    &gt;= 2    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;  3        1    &lt;= 2                     Y          </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;  3        &gt;= 2 &lt;= 1                     Y &amp; Elim   </span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;  6        0    &lt;= 3    Y                           </span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;  6        0    &gt;= 4    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;  6        1    &lt;= 3             Y                  </span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;  6        1    &gt;= 4    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;  6        2    &lt;= 4                     Y          </span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 3 &lt;= 3                     Y &amp; Elim   </span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt;  9        0    &lt;= 4    Y                           </span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt;  9        0    &gt;= 5    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;  9        1    &lt;= 2    Y                           </span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt;  9        1    3       &gt;= 0.77  &lt; 0.77             </span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt;  9        1    4       &gt;= 2.15  &lt; 2.15             </span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt;  9        1    &gt;= 5    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt;  9        2    0                Y                  </span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt;  9        2    1                &gt; 0.52  &lt;= 0.52    </span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt;  9        2    2                &gt; 1.59  &lt;= 1.59    </span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt;  9        2    3                &gt; 2.66  &lt;= 2.66    </span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt;  9        2    4                &gt; 3.73  &lt;= 3.73    </span></span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt;  9        2    &gt;= 5    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co">#&gt;  9        3    &lt;= 6                     Y          </span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt;  9        &gt;= 4 &lt;= 5                     Y &amp; Elim   </span></span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt;  12       0    &lt;= 6    Y                           </span></span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a><span class="co">#&gt;  12       0    &gt;= 7    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a><span class="co">#&gt;  12       1    &lt;= 5    Y                           </span></span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a><span class="co">#&gt;  12       1    6       &gt;= 1.24  &lt; 1.24             </span></span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a><span class="co">#&gt;  12       1    &gt;= 7    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a><span class="co">#&gt;  12       2    &lt;= 6             Y                  </span></span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a><span class="co">#&gt;  12       2    &gt;= 7    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a><span class="co">#&gt;  12       3, 4 &lt;= 9                     Y          </span></span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a><span class="co">#&gt;  12       &gt;= 5 &lt;= 7                     Y &amp; Elim   </span></span>
+<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a><span class="co">#&gt;  15       0    &lt;= 7    Y                           </span></span>
+<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a><span class="co">#&gt;  15       0    &gt;= 8    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a><span class="co">#&gt;  15       1    &lt;= 7    Y                           </span></span>
+<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a><span class="co">#&gt;  15       1    &gt;= 8    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a><span class="co">#&gt;  15       2    &lt;= 2    Y                           </span></span>
+<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a><span class="co">#&gt;  15       2    3       &gt;= 1.14  &lt; 1.14             </span></span>
+<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a><span class="co">#&gt;  15       2    4       &gt;= 2.31  &lt; 2.31             </span></span>
+<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a><span class="co">#&gt;  15       2    5       &gt;= 3.48  &lt; 3.48             </span></span>
+<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a><span class="co">#&gt;  15       2    6       &gt;= 4.65  &lt; 4.65             </span></span>
+<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a><span class="co">#&gt;  15       2    7       &gt;= 5.82  &lt; 5.82             </span></span>
+<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a><span class="co">#&gt;  15       2    &gt;= 8    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a><span class="co">#&gt;  15       3    &lt;= 2             Y                  </span></span>
+<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a><span class="co">#&gt;  15       3    3                &gt; 1.16  &lt;= 1.16    </span></span>
+<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a><span class="co">#&gt;  15       3    4                &gt; 2.34  &lt;= 2.34    </span></span>
+<span id="cb1-54"><a href="#cb1-54" tabindex="-1"></a><span class="co">#&gt;  15       3    5                &gt; 3.53  &lt;= 3.53    </span></span>
+<span id="cb1-55"><a href="#cb1-55" tabindex="-1"></a><span class="co">#&gt;  15       3    6                &gt; 4.72  &lt;= 4.72    </span></span>
+<span id="cb1-56"><a href="#cb1-56" tabindex="-1"></a><span class="co">#&gt;  15       3    7                &gt; 5.90  &lt;= 5.90    </span></span>
+<span id="cb1-57"><a href="#cb1-57" tabindex="-1"></a><span class="co">#&gt;  15       3    &gt;= 8    Suspend  Suspend Suspend    </span></span>
+<span id="cb1-58"><a href="#cb1-58" tabindex="-1"></a><span class="co">#&gt;  15       4, 5 &lt;= 11                    Y          </span></span>
+<span id="cb1-59"><a href="#cb1-59" tabindex="-1"></a><span class="co">#&gt;  15       &gt;= 6 &lt;= 9                     Y &amp; Elim   </span></span>
+<span id="cb1-60"><a href="#cb1-60" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-61"><a href="#cb1-61" tabindex="-1"></a><span class="co">#&gt; Patients = treated at the current dose, DLTs = DLTs observed, Pending = assessment not yet completed</span></span>
+<span id="cb1-62"><a href="#cb1-62" tabindex="-1"></a><span class="co">#&gt; STFT = total follow-up time of the pending patients divided by the length of the assessment window</span></span>
+<span id="cb1-63"><a href="#cb1-63" tabindex="-1"></a><span class="co">#&gt; Accrual is suspended when more than 50% of the patients are pending</span></span>
+<span id="cb1-64"><a href="#cb1-64" tabindex="-1"></a><span class="co">#&gt; Y &amp; Elim = de-escalate and eliminate this dose and all higher doses</span></span></code></pre></div>
+<p>The table is a data frame, so a single state can be looked up. With
+nine patients, one DLT and four pending, the dose is escalated once STFT
+reaches 2.15. In the trial example of Yuan et al. (2018) the four
+pending patients had been followed for 75, 60, 45 and 30 days of a 90
+day window, an STFT of 2.33, and the dose was escalated.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>tite[tite<span class="sc">$</span>n <span class="sc">==</span> <span class="dv">9</span> <span class="sc">&amp;</span> tite<span class="sc">$</span>n_tox <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> tite<span class="sc">$</span>n_pending <span class="sc">==</span> <span class="dv">4</span>, ]</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN decision table with target 0.2</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; Method: single mean imputation (Yuan et al., 2018); boundaries refer to STFT</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Pending Escalate Stay   De-escalate</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;  9        1    4       &gt;= 2.15  &lt; 2.15            </span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; Patients = treated at the current dose, DLTs = DLTs observed, Pending = assessment not yet completed</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; STFT = total follow-up time of the pending patients divided by the length of the assessment window</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; Accrual is suspended when more than 50% of the patients are pending</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Y &amp; Elim = de-escalate and eliminate this dose and all higher doses</span></span></code></pre></div>
+<p>The same table as a figure, here for nine patients. Each cell is a
+pair of pending patients and DLTs; a cell whose decision depends on the
+follow-up shows the boundaries, the one after <code>&gt;=</code> for
+escalation and the one after <code>&lt;=</code> for de-escalation.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">plot</span>(tite, <span class="at">n =</span> <span class="dv">9</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>Under the effective sample size the boundaries refer to ESS, the
+number of patients who have completed the assessment plus STFT, and
+escalation waits until two patients at the dose have completed it.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">tite_boin_decision_table</span>(<span class="at">target =</span> <span class="fl">0.3</span>, <span class="at">max_n =</span> <span class="dv">9</span>, <span class="at">method =</span> <span class="st">&quot;ess&quot;</span>),</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>      <span class="at">cohort_size =</span> <span class="dv">3</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN decision table with target 0.3</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; Method: effective sample size (Lin and Yuan, 2020); boundaries refer to ESS</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Pending Escalate           Stay           De-escalate</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;  3        0    &lt;= 1    Y                                            </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;  3        0    &gt;= 2    Suspend            Suspend        Suspend    </span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;  3        1    0                          Y                         </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;  3        1    &gt;= 1                       &gt; 2.79         &lt;= 2.79    </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;  3        2    &lt;= 1                                      Y          </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;  3        3    0                                         Y &amp; Elim   </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;  6        0    &lt;= 4    Y                                            </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;  6        0    &gt;= 5    Suspend            Suspend        Suspend    </span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;  6        1    &lt;= 1    Y                                            </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;  6        1    2-3     &gt;= 4.23            &lt; 4.23                    </span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;  6        1    4       &gt;= 4.23            &gt; 2.79, &lt; 4.23 &lt;= 2.79    </span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;  6        1    &gt;= 5    Suspend if &gt;= 4.23 &gt; 2.79, &lt; 4.23 &lt;= 2.79    </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;  6        2    0                          Y                         </span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;  6        2    &gt;= 1                       &gt; 5.58         &lt;= 5.58    </span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;  6        3    &lt;= 3                                      Y          </span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 4 &lt;= 2                                      Y &amp; Elim   </span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;  9        0    &lt;= 7    Y                                            </span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;  9        0    &gt;= 8    Suspend            Suspend        Suspend    </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;  9        1    &lt;= 4    Y                                            </span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;  9        1    5-6     &gt;= 4.23            &lt; 4.23                    </span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;  9        1    7       &gt;= 4.23            &gt; 2.79, &lt; 4.23 &lt;= 2.79    </span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt;  9        1    &gt;= 8    Suspend if &gt;= 4.23 &gt; 2.79, &lt; 4.23 &lt;= 2.79    </span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;  9        2    0       Y                                            </span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt;  9        2    1-3     &gt;= 8.46            &lt; 8.46                    </span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;  9        2    &gt;= 4    &gt;= 8.46            &gt; 5.58, &lt; 8.46 &lt;= 5.58    </span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;  9        3    0                          Y                         </span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt;  9        3    &gt;= 1                       &gt; 8.37         &lt;= 8.37    </span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt;  9        4    &lt;= 5                                      Y          </span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt;  9        &gt;= 5 &lt;= 4                                      Y &amp; Elim   </span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt; Patients = treated at the current dose, DLTs = DLTs observed, Pending = assessment not yet completed</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt; STFT = total follow-up time of the pending patients divided by the length of the assessment window</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt; ESS = number of patients with a completed assessment plus STFT</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; While patients are pending, escalation requires at least 2 patients with a completed assessment</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt; Y &amp; Elim = de-escalate and eliminate this dose and all higher doses</span></span></code></pre></div>
+</div>
+<div id="operating-characteristics" class="section level2">
+<h2>Operating characteristics</h2>
+<p><code>sim_tite_boin()</code> simulates the design with patients
+arriving over time. It needs the length of the assessment window and the
+accrual rate, in the same unit of time, and reports the trial duration
+and the suspensions of accrual in addition to the summaries of
+<code>sim_boin()</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>oc_tite <span class="ot">&lt;-</span> <span class="fu">sim_tite_boin</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">10</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">window =</span> <span class="dv">3</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">accrual_rate =</span> <span class="dv">2</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">2000</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>oc_tite</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN operating characteristics</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;   method          : single mean imputation (Yuan et al., 2018)</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.3</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;   trials          : 2000</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt;   cohorts         : 10 of size 3</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt;   max sample size : 30</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt;   lambda_e / _d   : 0.2365 / 0.3585</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt;   window          : 3</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt;   accrual         : 2 patients per unit of time (exponential)</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;                   DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%) 5.0 15.0 30.0 45.0 60.0               </span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; MTD selected (%)  1.4 28.2 53.3 16.2  0.9            0.0</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt; Patients treated  5.6 10.3  9.5  3.4  0.5           29.3</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt; Patients with DLT 0.3  1.6  2.9  1.5  0.3            6.6</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co">#&gt; Doses above a true DLT rate of 0.3: DL4, DL5</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#&gt;   Patients treated there              : 13.4%</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt;   Trials treating any patient there   : 43.1%</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co">#&gt;   Trials treating over 60% there      : 2.8%</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a><span class="co">#&gt;   Trials treating over 80% there      : 0%</span></span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co">#&gt;   Trials selecting an MTD there       : 17.1%</span></span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a><span class="co">#&gt; Trial duration and suspension of accrual</span></span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="co">#&gt;   Average trial duration              : 23.6</span></span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a><span class="co">#&gt;   Trials with accrual suspended       : 100%</span></span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a><span class="co">#&gt;   Average number of suspensions       : 4</span></span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a><span class="co">#&gt;   Average time suspended              : 6.6</span></span></code></pre></div>
+<p>Faster accrual shortens the trial, at the price of more frequent
+suspensions.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>by_rate <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cf">function</span>(rate) {</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  oc <span class="ot">&lt;-</span> <span class="fu">sim_tite_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                      <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">window =</span> <span class="dv">3</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                      <span class="at">accrual_rate =</span> rate, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">accrual_rate =</span> rate, <span class="at">selected_dose_3 =</span> oc<span class="sc">$</span>sel_percent[[<span class="st">&quot;DL3&quot;</span>]],</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    <span class="at">duration =</span> oc<span class="sc">$</span>duration_mean, <span class="at">suspensions =</span> oc<span class="sc">$</span>avg_n_suspensions)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>})</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(by_rate), <span class="dv">2</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt;      accrual_rate selected_dose_3 duration suspensions</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [1,]          0.5            52.2    61.02        1.35</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; [2,]          1.0            56.2    34.88        2.72</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; [3,]          2.0            53.8    23.62        4.01</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; [4,]          4.0            53.1    19.23        5.01</span></span></code></pre></div>
+</div>
+<div id="agreement-with-the-boin-design" class="section level2">
+<h2>Agreement with the BOIN design</h2>
+<p>When no patient is ever pending at a decision, the time-to-event
+design is the BOIN design, and the simulation engine reproduces
+<code>sim_boin()</code> exactly. With arrivals one unit of time apart
+and a window of half a unit, every patient has completed the assessment
+before the next one arrives.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>no_pending <span class="ot">&lt;-</span> <span class="fu">sim_tite_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                            <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                            <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">window =</span> <span class="fl">0.5</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                            <span class="at">accrual_rate =</span> <span class="dv">1</span>, <span class="at">accrual =</span> <span class="st">&quot;fixed&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                            <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">7</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>plain_boin <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>                       <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>                       <span class="at">seed =</span> <span class="dv">7</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="fu">identical</span>(no_pending<span class="sc">$</span>sel_percent, plain_boin<span class="sc">$</span>sel_percent)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="fu">identical</span>(no_pending<span class="sc">$</span>n_pts_dose, plain_boin<span class="sc">$</span>n_pts_dose)</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Liu S. and Yuan, Y. (2015). Bayesian Optimal Interval Designs for
+Phase I Clinical Trials. <em>Journal of the Royal Statistical Society:
+Series C</em>, 64, 507-523.</p>
+<p>Yuan, Y., Lin, R., Li, D., Nie, L. and Warren, K. E. (2018).
+Time-to-Event Bayesian Optimal Interval Design to Accelerate Phase I
+Trials. <em>Clinical Cancer Research</em>, 24(20), 4921-4930.</p>
+<p>Lin, R. and Yuan, Y. (2020). Time-to-Event Model-Assisted Designs for
+Dose-Finding Trials with Delayed Toxicity. <em>Biostatistics</em>,
+21(4), 807-824.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

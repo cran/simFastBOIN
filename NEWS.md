@@ -1,3 +1,275 @@
+# simFastBOIN 2.1.0
+
+This version adds the time-to-event BOIN (TITE-BOIN) design, the BF-BOIN and
+BE-BOIN designs, which backfill patients to lower doses while the dose
+escalation waits, the BOIN design for trials of two drugs given together, and a
+decision table for the 3+3 design. No existing function or result changes.
+
+## TITE-BOIN decision table
+
+* `tite_boin_decision_table()` tabulates the decision rule of the TITE-BOIN
+  design, which lets new patients be treated while the DLT assessment of earlier
+  patients is still pending. Two methods are offered: the single mean
+  imputation of Yuan et al. (2018), `method = "imputation"`, with boundaries on
+  the standardized total follow-up time (STFT), and the effective sample size
+  of Lin and Yuan (2020), `method = "ess"`, with boundaries on the effective
+  sample size (ESS). The table has `print()` and `plot()` methods, and the
+  printed layout follows the published tables.
+
+* The suspension rules of the two articles are available for both methods:
+  `max_pending_ratio` (accrual is suspended when more than half of the patients
+  are pending, the default of the imputation method) and `min_completed`
+  (escalation requires two patients with a completed assessment, the default of
+  the effective sample size method).
+
+* `min_follow_up` adds rule 2 of Chen et al. (2025): while patients are
+  pending, escalation requires every pending patient at the current dose to
+  have been followed for at least this fraction of the assessment window, and
+  accrual is suspended until then. It is available in
+  `tite_boin_decision_table()`, `tite_boin_simulate()`, `sim_tite_boin()` and
+  `sim_tite_boin_multi()`, and defaults to 0, which changes nothing. With
+  `max_pending_ratio = 0.49` (their rule 1 with A = 51) and
+  `min_follow_up = 0.25`, the imputation method reproduces every entry of
+  Table 1 (target 0.3) of Chen et al. (2025) and of Table A1 (target 0.25) of
+  the supplementary materials of Chen et al. (2026), 131 states in all. The
+  printed table shows the condition, for example `>= 0.22 & MF >= 0.25`.
+
+* With the defaults, the imputation method reproduces every entry of Table 1
+  (target 0.2) of Yuan et al. (2018) and Table S1 (target 0.3) of its
+  supplementary appendix, 640 states in all, and the printed table has the same
+  rows. The published tables allow de-escalation when the observed DLT rate
+  equals the target, which equation (5) of the appendix, read literally, does
+  not; the implementation follows the tables. The dose decisions of the trial
+  example in Figure 1 of that article are reproduced as well.
+
+* Elimination counts the pending patients as treated without DLT, as both
+  articles define it. States without pending patients agree with
+  `boin_decision_table()`.
+
+## TITE-BOIN simulation engine
+
+* `tite_boin_simulate()` simulates TITE-BOIN trials in which patients arrive
+  over time and DLTs can occur late in the assessment window. It returns the
+  patient and DLT counts of `boin_simulate()` together with the duration of each
+  trial, the number of suspensions of accrual and the time spent suspended. The
+  engine is written in C++ (`src/tite_core.h`), like the BOIN engine.
+
+* The dose for a cohort is decided when its first patient arrives, with the
+  rules of `tite_boin_decision_table()`; the engine and the table are checked
+  against each other at every state. A suspension lasts until the next pending
+  patient at the current dose completes the assessment or, with a positive
+  `min_follow_up`, until the minimum follow-up is reached, whichever comes
+  first. Because DLTs can be
+  observed after a dose has been left, the elimination rule is checked at every
+  dose, not only the current one.
+
+* Times between arrivals can be exponential, uniform or fixed, and the time to
+  DLT Weibull, with the share of DLTs in the second half of the window set by
+  `late_fraction`, or uniform.
+
+* `prior_weights` weights the follow-up of the pending patients by a piecewise
+  uniform prior for the time to DLT over the three thirds of the window, as in
+  Appendix D of Yuan et al. (2018) and Section S1 of Lin and Yuan (2020). The
+  decision table is unchanged; only the follow-up compared with it is. Equal
+  weights, the default, use the unweighted computation, so the default results
+  do not change. The weighted trials agree exactly with the separate Python
+  implementation, which uses the formula of Lin and Yuan's reference code.
+
+* One uniform variate per patient, drawn from R's stream in the order used by
+  `boin_simulate()`, decides both whether a DLT occurs and when; arrivals come
+  from a separate generator. Whenever no patient is pending at a decision the
+  trials are therefore identical to those of `boin_simulate()` with the same
+  seed, which the tests check for both methods and several designs.
+
+* The trials agree exactly with a separate implementation written in Python,
+  run on a replica of R's random number stream.
+
+## TITE-BOIN operating characteristics
+
+* `sim_tite_boin()` and `sim_tite_boin_multi()` summarize simulated TITE-BOIN
+  trials in the same way as `sim_boin()` and `sim_boin_multi()`, with the same
+  options for selecting the MTD (`bound_mtd`, `mtd_max_estimate`,
+  `min_mtd_sample`) and the same `overdose` component. They add the average
+  and standard deviation of the trial duration, the percentage of trials with
+  accrual suspended, and the average number and total time of suspensions.
+
+* The results inherit from the BOIN classes (`c("tite_boin_oc", "boin_oc")` and
+  `c("tite_boin_oc_multi", "boin_oc_multi")`), so code that reads the result of
+  `sim_boin()` also reads them. They have their own `print()` methods, which
+  also show the design and the timing; the table of `sim_tite_boin_multi()`
+  has two rows more per scenario, for the duration and the suspensions.
+
+* Whenever no patient is pending at a decision, every summary agrees exactly
+  with that of `sim_boin()` under the same seed, including the options of MTD
+  selection and the safety rules; the tests check this for both methods.
+
+## Backfilling: BF-BOIN and BE-BOIN
+
+* `bf_boin_simulate()` simulates the BOIN design with backfilling (BF-BOIN) of
+  Zhao et al. (2024). The dose escalation proceeds in fully staggered cohorts
+  with the BOIN decision table, and a patient who arrives while it waits is
+  backfilled to a lower dose that has not been eliminated, has fewer than
+  `n_cap` patients and has a response observed at or below it. Doses are
+  closed for backfilling, and conflicts between the backfilled doses and the
+  current dose are resolved with pooled data, as in Table 2 of the article.
+
+* `be_boin_simulate()` simulates BE-BOIN of Chen et al. (2026), which combines
+  backfilling with TITE-BOIN. The escalation decides while patients are
+  pending, with rules 1 and 2 of the article (`max_pending_ratio = 0.49` and
+  `min_follow_up = 0.25`), and every estimate imputes the pending patients,
+  over several doses with equation (2) of the article.
+
+* `sim_bf_boin()`, `sim_be_boin()`, `sim_bf_boin_multi()` and
+  `sim_be_boin_multi()` summarize the simulated trials. The results inherit
+  from the BOIN classes, count backfilled patients among the patients treated,
+  and add the backfilled patients and the responses at each dose, the trial
+  duration, the waits of the escalation and the patients turned away. The MTD
+  is selected from the data of all patients, as in `sim_boin()`. They have
+  their own `print()` methods, and the table of the `_multi` functions has
+  seven rows per scenario.
+
+* Points that the articles leave open are arguments: `no_slot` decides
+  whether a patient with nowhere to go waits or is turned away,
+  `conflict_dose` whether the highest (Zhao et al., 2024) or the lowest (Chen
+  et al., 2026) conflicting dose anchors the pooled estimate, and
+  `backfill_dose` which open dose receives a backfill patient. The time to
+  response is Weibull (`resp_window`, `resp_late_fraction`), and the DLT and
+  the response are linked by a Gaussian copula (`resp_cor`, 0 by default), as
+  in Takeda et al. (2025).
+
+* The engine is written in C++ (`src/backfill_core.h`). The DLT variates of
+  the escalation are drawn from R's stream as in `boin_simulate()`; arrivals,
+  backfill patients and responses have generators of their own. When no dose
+  is ever opened for backfilling the trials are identical to those of
+  `boin_simulate()` (BF-BOIN) and of `tite_boin_simulate()` (BE-BOIN with
+  `no_slot = "wait"`) with the same seed, which the tests check.
+
+* With `stay_on_1_of_3 = TRUE`, `n_earlystop = 9`, `accrual = "uniform"` and
+  `no_slot = "leave"`, the operating characteristics of Table 4 of Zhao et al.
+  (2024), twelve scenarios of BF-BOIN and five of BOIN, are reproduced within
+  simulation error, durations included; over 20 seeds of 10,000 trials the
+  largest gaps were 2.1 points for the selection, 0.4 patients and 0.17
+  months. The article states a Poisson process of arrivals, but its durations
+  agree with uniform times between arrivals and patients turned away while the
+  escalation waits. `inst/validation/compare-with-Zhao2024.R` repeats the
+  comparison.
+
+* The trial examples of Figure 1 of Zhao et al. (2024) and of Section S2 of
+  the supplementary materials of Chen et al. (2026) are replayed patient by
+  patient, and the simulated trials agree exactly with a separate
+  implementation written in Python, over 2,700 trials of both designs.
+
+## BOIN design for drug combinations
+
+* `comb_boin_simulate()` simulates the BOIN drug-combination design of Lin and
+  Yin (2017), which looks for a single MTD in a matrix of dose combinations of
+  two drugs. After each cohort the decision of the single-agent design is
+  taken at the current combination; an escalation goes one level up of either
+  drug, and a de-escalation one level down, to the neighbor with the larger
+  posterior probability that its DLT rate lies between the boundaries. The
+  engine is written in C++ (`src/comb_core.h`) and follows
+  `BOIN::get.oc.comb()` with `mtd.contour = FALSE`: the same rules, applied in
+  the same order, with the random variates drawn in the same order, so that
+  with the same seed the two produce the same trials.
+
+* `comb_boin_select_mtd()` selects the MTD combination from completed trials,
+  with the bivariate isotonic regression of `Iso::biviso()`, the routine the
+  reference implementation calls. Combinations that the regression pools are
+  equal in exact arithmetic but can differ in their last digits, and these
+  digits decide between combinations on the same anti-diagonal, so another
+  algorithm would select differently in a few trials out of a thousand. The
+  'Iso' package, which version 1.4.0 moved to Suggests, is therefore imported
+  again.
+
+* `sim_comb_boin()` and `sim_comb_boin_multi()` summarize the simulated trials:
+  the selection percentage and the average numbers of patients and DLTs at
+  every combination, the percentages of trials selecting a true MTD
+  combination and of patients treated at one, and the exposure to
+  combinations above `overdose_cutoff`. They have their own `print()`
+  methods, and the table of `sim_comb_boin_multi()` has one row per scenario.
+
+* `comb_boin_next()` gives the combination for the next cohort of a trial in
+  progress, from the numbers of patients and DLTs observed at every combination
+  and the combination of the last cohort. It reports the boundaries that apply,
+  the two candidates with their posterior probabilities and scores, both
+  candidates when they tie, the combinations eliminated, and why the trial
+  stops when it does. It has `print()` and `plot()` methods; the plot draws the
+  dose matrix with the data, the current and next combinations and the
+  eliminated ones. The decision is taken by the same C++ code as in the
+  simulations (`comb_decide()` in `src/comb_core.h`), so a trial is run with the
+  rules whose operating characteristics `sim_comb_boin()` reports. These differ
+  from `BOIN::next.comb()` in three respects: `BOIN::next.comb()` stops as soon
+  as `n.earlystop` patients have been treated at the current combination,
+  blocks an escalation of one drug when a combination at the next level of that
+  drug has an observed DLT rate at or above `lambda_d`, and breaks ties at
+  random. The tests check that `comb_boin_next()` takes the decision of
+  simulated trials after every cohort, and that it agrees with
+  `BOIN::next.comb()` on random data wherever the rules coincide. The C++ code
+  also takes the same decision as the Python implementation at each of the
+  40,664 states reached by 3,300 simulated trials in 11 settings.
+
+* The tests reproduce the example of Yan et al. (2020): every number printed
+  by `summary()` in the article agrees to the printed precision. The one
+  average exactly half-way between two printed values, 1.905 patients at A2B4,
+  is printed 1.90 in the article and 1.91 by R 4.6.0; how such a value is
+  rounded depends on the version of R. The tests also check exact agreement
+  with `BOIN::get.oc.comb()` in nine settings whenever the BOIN package is
+  installed. The simulated trials also agree exactly with a separate
+  implementation written in Python and run on a replica of R's random number
+  stream, over 5,500 trials in 11 settings.
+  `inst/validation/compare-comb-with-BOIN.R` extends the comparison with BOIN
+  to 200 configurations, and `inst/validation/compare-with-LinYin2017.R` sets
+  the results beside Tables 2 and 3 of Lin and Yin (2017), whose rules differ
+  in some details.
+
+* The waterfall design of Zhang and Yuan (2016), which looks for the MTD
+  contour, and a time-to-event version of the drug-combination design are not
+  provided.
+
+## 3+3 decision table
+
+* `decision_table_3p3()` tabulates the rule of the 3+3 design used by
+  `oc_3p3()` and `sim_3p3()`: the decision at three and at six patients during
+  dose escalation and, for `mtd_rule = "expand"`, during the search for the MTD
+  that follows. It has `print()` and `plot()` methods in the style of the BOIN
+  decision table. The tests follow the table through every possible course of a
+  trial and obtain the operating characteristics of `oc_3p3()`.
+
+## Documentation
+
+* A second vignette, `vignette("simFastBOIN-tite")`, describes the TITE-BOIN
+  design. The introductory vignette gains a pointer to it and a paragraph on
+  `decision_table_3p3()`.
+  The README describes the design, how it is checked, and its speed: 10,000
+  trials of five doses and 20 cohorts of three take 0.09 s with the imputation
+  method and 0.11 s with the effective sample size, against 0.05 s for
+  `sim_boin()` on the same machine.
+
+* The labels of `plot.tite_boin_decision_table()` are shorter, the codes over
+  the boundaries (for example `E/S` over `>=2.15`), so that they fit in the
+  cells.
+
+* A third vignette, `vignette("simFastBOIN-backfill")`, describes the BF-BOIN
+  and BE-BOIN designs, and the README and the introductory vignette point to
+  it.
+
+* The DESCRIPTION cites the two TITE-BOIN articles and the three articles on
+  backfilling and its suspension rules.
+
+* A fourth vignette, `vignette("simFastBOIN-combination")`, describes the
+  drug-combination design, and the README and the introductory vignette point
+  to it. The DESCRIPTION cites Lin and Yin (2017). The vignette also shows the
+  decision table for a protocol and how to run a trial with
+  `comb_boin_next()`.
+
+* A pkgdown configuration (`_pkgdown.yml`) groups the reference pages by design
+  and lists the four vignettes as articles.
+
+* The `plot()` methods of `boin_decision_table()`,
+  `tite_boin_decision_table()` and `comb_boin_next()` draw the legend key of
+  every decision or status, including those that do not occur in the figure,
+  which `ggplot2` 3.5.0 and later otherwise leave blank.
+
 # simFastBOIN 2.0.0
 
 The first release since 1.3.2, and a breaking one. Versions 1.4.0 and 1.5.0 were

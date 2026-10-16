@@ -15,6 +15,7 @@
 #'     \item{\code{\link{boin_boundary}}}{Integer decision boundaries as a function of sample size.}
 #'     \item{\code{\link{boin_decision_table}}}{Decision table indexed by DLTs and patients, with print and plot methods.}
 #'     \item{\code{\link{boin_stopping_table}}}{Safety stopping boundary as a two-row table.}
+#'     \item{\code{\link{tite_boin_decision_table}}}{Decision table of the time-to-event BOIN design, which treats new patients while earlier DLT data are pending, with print and plot methods.}
 #'   }
 #'
 #' @section Simulation tools:
@@ -24,12 +25,35 @@
 #'     \item{\code{\link{boin_simulate}}}{Raw trial data from the simulation engine.}
 #'     \item{\code{\link{boin_isotonic}}}{Isotonic estimates of the DLT probability.}
 #'     \item{\code{\link{boin_select_mtd}}}{MTD selection from completed trials.}
+#'     \item{\code{\link{sim_tite_boin}}}{Operating characteristics of the time-to-event BOIN design for one scenario, with trial duration and suspensions of accrual.}
+#'     \item{\code{\link{sim_tite_boin_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{tite_boin_simulate}}}{Raw trial data from the time-to-event BOIN engine, with patients arriving over time and DLTs observed late.}
+#'   }
+#'
+#' @section Backfilling:
+#'   \describe{
+#'     \item{\code{\link{sim_bf_boin}}}{Operating characteristics of the BOIN design with backfilling (BF-BOIN) for one scenario of DLT and response probabilities.}
+#'     \item{\code{\link{sim_bf_boin_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{bf_boin_simulate}}}{Raw trial data from the BF-BOIN engine, with backfilled patients and responses.}
+#'     \item{\code{\link{sim_be_boin}}}{Operating characteristics of BE-BOIN, which combines backfilling with the time-to-event BOIN design, for one scenario.}
+#'     \item{\code{\link{sim_be_boin_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{be_boin_simulate}}}{Raw trial data from the BE-BOIN engine.}
+#'   }
+#'
+#' @section Drug combinations:
+#'   \describe{
+#'     \item{\code{\link{sim_comb_boin}}}{Operating characteristics of the BOIN drug-combination design of Lin and Yin (2017) for one matrix of DLT probabilities.}
+#'     \item{\code{\link{sim_comb_boin_multi}}}{The same for several matrices.}
+#'     \item{\code{\link{comb_boin_simulate}}}{Raw trial data from the drug-combination engine.}
+#'     \item{\code{\link{comb_boin_select_mtd}}}{Selection of the MTD combination from completed trials.}
+#'     \item{\code{\link{comb_boin_next}}}{The combination for the next cohort of a trial in progress, with print and plot methods.}
 #'   }
 #'
 #' @section The 3+3 design:
 #'   \describe{
 #'     \item{\code{\link{oc_3p3}}}{Operating characteristics of the traditional 3+3 design, in closed form.}
 #'     \item{\code{\link{sim_3p3}}}{The same design by simulation, as a check on the closed form.}
+#'     \item{\code{\link{decision_table_3p3}}}{Decision table of the 3+3 design, with print and plot methods.}
 #'   }
 #'
 #' @references
@@ -39,6 +63,26 @@
 #'   Yan, F., Zhang, L., Zhou, Y., Pan, H., Liu, S. and Yuan, Y. (2020). BOIN: An R
 #'   Package for Designing Single-Agent and Drug-Combination Dose-Finding Trials Using
 #'   Bayesian Optimal Interval Designs. Journal of Statistical Software, 94(13), 1-32.
+#'
+#'   Yuan, Y., Lin, R., Li, D., Nie, L. and Warren, K. E. (2018). Time-to-Event
+#'   Bayesian Optimal Interval Design to Accelerate Phase I Trials. Clinical
+#'   Cancer Research, 24(20), 4921-4930.
+#'
+#'   Lin, R. and Yuan, Y. (2020). Time-to-Event Model-Assisted Designs for
+#'   Dose-Finding Trials with Delayed Toxicity. Biostatistics, 21(4), 807-824.
+#'
+#'   Zhao, Y., Yuan, Y., Korn, E. L. and Freidlin, B. (2024). Backfilling
+#'   Patients in Phase I Dose-Escalation Trials Using Bayesian Optimal Interval
+#'   Design (BOIN). Clinical Cancer Research, 30(4), 673-679.
+#'
+#'   Chen, K., Zhao, Y., Takeda, K. and Yuan, Y. (2026). BE-BOIN: A Dose
+#'   Optimization Design Accommodating Backfill and Late-Onset Toxicity.
+#'   Therapeutic Innovation and Regulatory Science.
+#'   \doi{10.1007/s43441-026-00994-0}
+#'
+#'   Lin, R. and Yin, G. (2017). Bayesian Optimal Interval Design for Dose
+#'   Finding in Drug-Combination Trials. Statistical Methods in Medical
+#'   Research, 26(5), 2155-2167.
 #'
 #' @keywords internal
 "_PACKAGE"
@@ -51,6 +95,8 @@
 ## usethis namespace: end
 NULL
 
-# Column names of the data frame built inside plot.boin_decision_table(), which
-# ggplot2 resolves by non-standard evaluation.
-globalVariables(c("n_pts", "n_tox", "decision"))
+# Column names of the data frames built inside plot.boin_decision_table(),
+# plot.tite_boin_decision_table(), plot.decision_table_3p3() and
+# plot.comb_boin_next(), which ggplot2 resolves by non-standard evaluation.
+globalVariables(c("n_pts", "n_tox", "decision", "n_pending", "fill_group",
+                  "label", "dose_a", "dose_b", "status", "text_colour"))

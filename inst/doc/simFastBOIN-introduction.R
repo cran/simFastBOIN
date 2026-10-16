@@ -110,6 +110,9 @@ expanded <- oc_3p3(p_true = c(0.05, 0.15, 0.25, 0.45, 0.60),
 round(expanded$sel_percent, 1)
 round(expanded$total_n_pts, 2)
 
+## -----------------------------------------------------------------------------
+decision_table_3p3(mtd_rule = "expand")
+
 ## ----eval = FALSE-------------------------------------------------------------
 # reference <- BOIN::get.oc(
 #   target = 0.30, p.true = c(0.05, 0.15, 0.25, 0.45, 0.60),

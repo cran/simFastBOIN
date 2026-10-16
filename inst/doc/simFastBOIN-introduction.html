@@ -354,7 +354,13 @@ of the continual reassessment method.</p>
 <p>This package provides the boundaries, a fast simulation engine for
 operating characteristics, and the MTD selection rule applied at the end
 of a trial. The traditional 3+3 design is included as a comparator, so
-the two can be tabulated side by side.</p>
+the two can be tabulated side by side. For toxicity that appears late in
+the assessment window, the time-to-event version of the design has a
+vignette of its own, <code>vignette(&quot;simFastBOIN-tite&quot;)</code>, and so
+do the designs that backfill patients to lower doses while the
+escalation waits, <code>vignette(&quot;simFastBOIN-backfill&quot;)</code>, and the
+design for trials of two drugs given together,
+<code>vignette(&quot;simFastBOIN-combination&quot;)</code>.</p>
 </div>
 <div id="decision-boundaries" class="section level2">
 <h2>Decision boundaries</h2>
@@ -653,6 +659,30 @@ patients before assessing it.</p>
 <code>sim_boin()</code>, so the same code can tabulate either design.
 <code>sim_3p3()</code> simulates the same design and exists to confirm
 the closed form rather than to obtain the numbers.</p>
+<p><code>decision_table_3p3()</code> shows the rule itself. With
+<code>mtd_rule = &quot;expand&quot;</code> it also lists the search for the MTD
+that follows escalation.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">decision_table_3p3</span>(<span class="at">mtd_rule =</span> <span class="st">&quot;expand&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; 3+3 decision table, MTD rule: expand (the highest dose with at most 1 DLT in 6)</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; Dose escalation</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt;  3        0    Escalate                          </span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt;  3        1    Treat 3 more patients at this dose</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt;  3        &gt;= 2 Stop escalation                   </span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Escalate                          </span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Stop escalation                   </span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; Search for the MTD</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt;  3        0    Treat 3 more patients at this dose</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Select this dose as the MTD       </span></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Move to the next lower dose       </span></span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt; Stop escalation means that this dose and all higher doses are too</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; toxic. The search for the MTD starts at the dose below the one at which</span></span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt; escalation stopped, or at the highest dose when it is escalated from.</span></span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt; No MTD is selected when the search moves below the starting dose.</span></span></code></pre></div>
 </div>
 <div id="agreement-with-the-boin-package" class="section level2">
 <h2>Agreement with the BOIN package</h2>
@@ -664,20 +694,20 @@ package’s test suite checks this directly whenever the BOIN package is
 installed, and <code>inst/validation/compare-with-BOIN.R</code> runs the
 same comparison over 200 configurations covering every combination of
 the options the two packages share.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>reference <span class="ot">&lt;-</span> BOIN<span class="sc">::</span><span class="fu">get.oc</span>(</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p.true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">ncohort =</span> <span class="dv">20</span>, <span class="at">cohortsize =</span> <span class="dv">3</span>, <span class="at">n.earlystop =</span> <span class="dv">18</span>,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">ntrial =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>)</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">20</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_earlystop =</span> <span class="dv">18</span>,</span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>)</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a></span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>sel_percent), reference<span class="sc">$</span>selpercent)</span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>n_pts_dose), reference<span class="sc">$</span>npatients)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>reference <span class="ot">&lt;-</span> BOIN<span class="sc">::</span><span class="fu">get.oc</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p.true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">ncohort =</span> <span class="dv">20</span>, <span class="at">cohortsize =</span> <span class="dv">3</span>, <span class="at">n.earlystop =</span> <span class="dv">18</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">ntrial =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">20</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_earlystop =</span> <span class="dv">18</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>sel_percent), reference<span class="sc">$</span>selpercent)</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>n_pts_dose), reference<span class="sc">$</span>npatients)</span></code></pre></div>
 </div>
 <div id="references" class="section level2">
 <h2>References</h2>

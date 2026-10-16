@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Backfilling with the BF-BOIN and BE-BOIN designs</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Backfilling with the BF-BOIN and BE-BOIN
+designs</h1>
+
+
+
+<div id="why-backfill" class="section level2">
+<h2>Why backfill</h2>
+<p>In the BOIN design the next cohort is dosed only once the current one
+has completed the DLT assessment, and patients who become eligible in
+the meantime are usually turned away. Backfilling treats them at a lower
+dose that has already been cleared, so that more patients contribute
+data on safety and activity at doses that may later be carried forward,
+while the dose escalation goes on as before.</p>
+<p>Two designs are provided. BF-BOIN (Zhao et al., 2024) keeps the BOIN
+decision table and fully staggered cohorts. BE-BOIN (Chen et al., 2026)
+combines backfilling with the time-to-event BOIN design, so that the
+escalation itself decides while some patients are still pending. In
+both, the package selects the MTD from the data of all patients,
+backfilled ones included. The second stage of Chen et al. (2026), which
+randomizes patients between doses to choose the optimal biological dose,
+is not part of the package.</p>
+</div>
+<div id="the-rules-of-bf-boin" class="section level2">
+<h2>The rules of BF-BOIN</h2>
+<p>The trial has two parts that run side by side.</p>
+<ul>
+<li><strong>Dose escalation.</strong> Cohorts are fully staggered. When
+every patient of the current cohort has completed the assessment, the
+next dose follows the BOIN decision table applied to the completed
+patients at the current dose, backfilled ones included. Elimination is
+checked at the same moments, at every dose.</li>
+<li><strong>Backfilling.</strong> A patient who arrives while the
+escalation waits is treated at the highest dose below the current one
+that has not been eliminated, has fewer than <code>n_cap</code> patients
+(12 by default) and has a response observed at or below it. A dose is
+closed when its own DLT rate exceeds the de-escalation boundary and so
+does the rate pooled with the next higher dose; the doses above it close
+with it.</li>
+<li><strong>Conflicts.</strong> When the data of a backfilled dose call
+for a more cautious decision than those of the current dose (Table 2 of
+Zhao et al., 2024), the decision is taken from the data pooled from that
+dose up to the current one.</li>
+</ul>
+<p>The trial ends when the escalation has treated <code>n_cohort</code>
+cohorts, when <code>n_earlystop</code> patients, backfilled ones
+included, have been treated at the current dose and the decision is to
+stay, or when the lowest dose is eliminated.</p>
+</div>
+<div id="operating-characteristics-of-bf-boin" class="section level2">
+<h2>Operating characteristics of BF-BOIN</h2>
+<p>Scenario 3 of Zhao et al. (2024) has the MTD at dose 3 and responses
+that rise with the dose. The design is that of the article: a target of
+0.25, ten cohorts of three, <code>n_earlystop = 9</code>, one DLT out of
+three treated as a stay, three patients a month and an assessment window
+of one month.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>zhao_design <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.25</span>, <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>                    <span class="at">window =</span> <span class="dv">1</span>, <span class="at">accrual_rate =</span> <span class="dv">3</span>, <span class="at">n_earlystop =</span> <span class="dv">9</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>                    <span class="at">stay_on_1_of_3 =</span> <span class="cn">TRUE</span>, <span class="at">accrual =</span> <span class="st">&quot;uniform&quot;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>                    <span class="at">no_slot =</span> <span class="st">&quot;leave&quot;</span>, <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>p_true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.04</span>, <span class="fl">0.12</span>, <span class="fl">0.25</span>, <span class="fl">0.43</span>, <span class="fl">0.63</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>p_resp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.20</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.58</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>oc_bf <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_bf_boin,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>                 <span class="fu">c</span>(zhao_design, <span class="fu">list</span>(<span class="at">p_true =</span> p_true, <span class="at">p_resp =</span> p_resp)))</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>oc_bf</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; BF-BOIN operating characteristics (Zhao et al., 2024)</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.25</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co">#&gt;   trials          : 2000</span></span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;   cohorts         : 10 of size 3</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt;   escalation size : 30</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt;   backfill cap    : 12 patients per dose</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt;   lambda_e / _d   : 0.1968 / 0.2984</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt;   window          : 1 (DLT), 1 (response)</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt;   accrual         : 3 patients per unit of time (uniform)</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt;                         DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)       4.0 12.0 25.0 43.0 63.0               </span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; True response rate (%) 10.0 20.0 30.0 45.0 58.0               </span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt; MTD selected (%)        2.3 30.3 57.8  9.6  0.0            0.0</span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt; Patients treated        6.0 10.8  9.8  3.7  0.5           30.8</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt;   of which backfilled   1.8  3.4  1.9  0.3  0.0            7.4</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; Patients with DLT       0.2  1.3  2.4  1.6  0.3            5.9</span></span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co">#&gt; Doses above a true DLT rate of 0.25: DL4, DL5</span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt;   Patients treated there              : 13.6%</span></span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt;   Trials treating any patient there   : 49.5%</span></span>
+<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a><span class="co">#&gt;   Trials selecting an MTD there       : 9.6%</span></span>
+<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a><span class="co">#&gt; Backfilling and timing</span></span>
+<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a><span class="co">#&gt;   Trials with backfilled patients     : 85.2%</span></span>
+<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a><span class="co">#&gt;   Average trial duration              : 14.2</span></span>
+<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a><span class="co">#&gt;   Trials in which the escalation waited: 100%</span></span>
+<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a><span class="co">#&gt;   Average time the escalation waited  : 6.2</span></span>
+<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a><span class="co">#&gt;   Average patients turned away        : 11.2</span></span></code></pre></div>
+<p>Without any response no dose is opened for backfilling and the design
+is the BOIN design. The table below sets the two runs next to the values
+that Zhao et al. (2024) report in their Table 4: the percentage of
+trials selecting the MTD and a dose above it, the average number of
+patients below, at and above the MTD and in all, and the average
+duration in months.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>oc_boin <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_bf_boin,</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>                   <span class="fu">c</span>(zhao_design, <span class="fu">list</span>(<span class="at">p_true =</span> p_true, <span class="at">p_resp =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">5</span>))))</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>zhao_metrics <span class="ot">&lt;-</span> <span class="cf">function</span>(oc) {</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="fu">c</span>(oc<span class="sc">$</span>sel_percent[[<span class="dv">3</span>]], <span class="fu">sum</span>(oc<span class="sc">$</span>sel_percent[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>]),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>    <span class="fu">sum</span>(oc<span class="sc">$</span>n_pts_dose[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]), oc<span class="sc">$</span>n_pts_dose[[<span class="dv">3</span>]], <span class="fu">sum</span>(oc<span class="sc">$</span>n_pts_dose[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>]),</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>    oc<span class="sc">$</span>total_n_pts, oc<span class="sc">$</span>duration_mean)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>}</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="st">&quot;BF-BOIN, Table 4&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fl">57.6</span>, <span class="fl">9.7</span>, <span class="fl">16.9</span>, <span class="fl">9.8</span>, <span class="fl">4.2</span>, <span class="fl">30.9</span>, <span class="fl">14.3</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="st">&quot;BF-BOIN, simulated&quot;</span> <span class="ot">=</span> <span class="fu">zhao_metrics</span>(oc_bf),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="st">&quot;BOIN, Table 4&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fl">56.7</span>, <span class="fl">12.3</span>, <span class="fl">11.4</span>, <span class="fl">8.0</span>, <span class="fl">4.6</span>, <span class="fl">23.9</span>, <span class="fl">14.3</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="st">&quot;BOIN, simulated&quot;</span> <span class="ot">=</span> <span class="fu">zhao_metrics</span>(oc_boin)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>)</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="fu">colnames</span>(comparison) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;MTD (%)&quot;</span>, <span class="st">&quot;Above (%)&quot;</span>, <span class="st">&quot;n below&quot;</span>, <span class="st">&quot;n at&quot;</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>                          <span class="st">&quot;n above&quot;</span>, <span class="st">&quot;n total&quot;</span>, <span class="st">&quot;Months&quot;</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="fu">round</span>(comparison, <span class="dv">1</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;                    MTD (%) Above (%) n below n at n above n total Months</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; BF-BOIN, Table 4      57.6       9.7    16.9  9.8     4.2    30.9   14.3</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; BF-BOIN, simulated    57.8       9.6    16.8  9.8     4.2    30.8   14.2</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; BOIN, Table 4         56.7      12.3    11.4  8.0     4.6    23.9   14.3</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; BOIN, simulated       57.1      11.7    11.5  8.1     4.6    24.2   14.5</span></span></code></pre></div>
+<p>With 2,000 trials the simulated values carry a simulation error of
+about one point for the percentages. The tests of the package compare
+all twelve scenarios of Table 4 with 10,000 trials each; over 20 seeds
+the largest gaps were 2.1 points for the selection, 0.4 patients and
+0.17 months. The script
+<code>inst/validation/compare-with-Zhao2024.R</code> repeats the
+comparison.</p>
+<p>The response profile decides which doses are backfilled. Scenarios 2
+and 6 of the article share the DLT probabilities but not the response
+probabilities.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Scenario 2&quot;</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.12</span>, <span class="fl">0.25</span>, <span class="fl">0.42</span>, <span class="fl">0.49</span>, <span class="fl">0.55</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>       <span class="at">p_resp =</span> <span class="fu">c</span>(<span class="fl">0.20</span>, <span class="fl">0.30</span>, <span class="fl">0.40</span>, <span class="fl">0.50</span>, <span class="fl">0.60</span>)),</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Scenario 6&quot;</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.12</span>, <span class="fl">0.25</span>, <span class="fl">0.42</span>, <span class="fl">0.49</span>, <span class="fl">0.55</span>),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>       <span class="at">p_resp =</span> <span class="fu">c</span>(<span class="fl">0.30</span>, <span class="fl">0.35</span>, <span class="fl">0.36</span>, <span class="fl">0.36</span>, <span class="fl">0.36</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>zhao_multi <span class="ot">&lt;-</span> zhao_design[<span class="fu">names</span>(zhao_design) <span class="sc">!=</span> <span class="st">&quot;n_trials&quot;</span>]</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="fu">do.call</span>(sim_bf_boin_multi,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>        <span class="fu">c</span>(zhao_multi, <span class="fu">list</span>(<span class="at">scenarios =</span> scenarios, <span class="at">n_trials =</span> <span class="dv">1000</span>)))</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; BF-BOIN operating characteristics across 2 scenarios</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.25</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   trials each     : 1000</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;   escalation size : 30</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;   backfill cap    : 12 patients per dose</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;   window          : 1 (DLT), 1 (response)</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;   accrual         : 3 patients per unit of time (uniform)</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;    Scenario                   Item  DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt;  Scenario 2      True DLT rate (%) 12.0 25.0 42.0 49.0 55.0               </span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt;             True response rate (%) 20.0 30.0 40.0 50.0 60.0               </span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;                   MTD selected (%) 32.4 57.5  9.2  0.6  0.0            0.3</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;                   Patients treated 10.4 10.0  3.9  0.6  0.0           24.8</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt;                Backfilled patients  3.0  1.8  0.3  0.0  0.0            5.2</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;                  Patients with DLT  1.2  2.5  1.6  0.3  0.0            5.7</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt;              Trial duration (mean)                                    11.8</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt;  Scenario 6      True DLT rate (%) 12.0 25.0 42.0 49.0 55.0               </span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;             True response rate (%) 30.0 35.0 36.0 36.0 36.0               </span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;                   MTD selected (%) 31.5 57.3 10.4  0.5  0.0            0.3</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;                   Patients treated 11.3 10.2  3.7  0.6  0.0           25.8</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;                Backfilled patients  3.6  1.8  0.4  0.0  0.0            5.9</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;                  Patients with DLT  1.4  2.6  1.5  0.3  0.0            5.8</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt;              Trial duration (mean)                                    12.0</span></span></code></pre></div>
+</div>
+<div id="points-the-articles-leave-open" class="section level2">
+<h2>Points the articles leave open</h2>
+<p>The articles do not settle every detail of a simulated trial. The
+package makes the following choices, and offers an argument where more
+than one reading is reasonable.</p>
+<ul>
+<li><strong>A patient with nowhere to go.</strong> When the escalation
+waits and no dose is open for backfilling, <code>no_slot = &quot;wait&quot;</code>
+(the default) lets the patient wait until one can be treated, as in
+<code>sim_tite_boin()</code>, and <code>no_slot = &quot;leave&quot;</code> turns
+the patient away. Zhao et al. (2024) state a Poisson process of
+arrivals, but their durations, for BOIN as well as for BF-BOIN, agree
+with uniform times between arrivals (<code>accrual = &quot;uniform&quot;</code>)
+and patients turned away, which is why the comparison above uses these
+settings.</li>
+<li><strong>The end of backfilling.</strong> Backfilling stops when the
+last patient of the escalation is enrolled, and every enrolled patient
+is then followed to the end of the assessment.</li>
+<li><strong>Pending backfill patients.</strong> The escalation of
+BF-BOIN uses only the patients who have completed the assessment.</li>
+<li><strong>Responses.</strong> Neither article states how the time to
+response is distributed or how a response is related to a DLT. The time
+to response is Weibull, with <code>resp_late_fraction</code> of the
+responses in the second half of <code>resp_window</code>, and the DLT
+and the response are linked by a Gaussian copula with correlation
+<code>resp_cor</code>, as in Takeda et al. (2025), who set it to 0.2.
+The default here is 0, independence.</li>
+<li><strong>Which conflicting dose anchors the pooled estimate.</strong>
+With several conflicting backfilled doses, Zhao et al. (2024) pool from
+the highest of them and Chen et al. (2026) from the lowest.
+<code>conflict_dose</code> chooses, with the default of each
+article.</li>
+</ul>
+</div>
+<div id="be-boin" class="section level2">
+<h2>BE-BOIN</h2>
+<p>BE-BOIN decides the dose for a cohort when its first patient arrives,
+with the time-to-event BOIN rule, so the escalation waits only when the
+rule asks it to. Two rules of Chen et al. (2025) decide when that is:
+rule 1 suspends accrual when fewer than 51 percent of the patients at
+the current dose have completed the assessment
+(<code>max_pending_ratio = 0.49</code>), and rule 2 allows escalation
+only when every pending patient at the current dose has been followed
+for at least a quarter of the window
+(<code>min_follow_up = 0.25</code>). The decision table with both rules
+is Table A1 of the supplementary materials of Chen et al. (2026), which
+<code>tite_boin_decision_table()</code> reproduces entry by entry; an
+escalation that needs rule 2 is marked <code>MF &gt;= 0.25</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>be_table <span class="ot">&lt;-</span> <span class="fu">tite_boin_decision_table</span>(<span class="at">target =</span> <span class="fl">0.25</span>, <span class="at">max_n =</span> <span class="dv">9</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>                                     <span class="at">max_pending_ratio =</span> <span class="fl">0.49</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>                                     <span class="at">min_follow_up =</span> <span class="fl">0.25</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">print</span>(be_table, <span class="at">cohort_size =</span> <span class="dv">3</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN decision table with target 0.25</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; Method: single mean imputation (Yuan et al., 2018); boundaries refer to STFT</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Pending Escalate             Stay    De-escalate</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;  3        0    0       Y                                       </span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;  3        0    1       MF &gt;= 0.25                              </span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;  3        0    &gt;= 2    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;  3        1, 2 &lt;= 2                                 Y          </span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;  3        3    0                                    Y &amp; Elim   </span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;  6        0    0       Y                                       </span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;  6        0    1-2     MF &gt;= 0.25                              </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;  6        0    &gt;= 3    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;  6        1    0       Y                                       </span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;  6        1    1       &gt;= 0.22 &amp; MF &gt;= 0.25 &lt; 0.22             </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;  6        1    2       &gt;= 1.38 &amp; MF &gt;= 0.25 &lt; 1.38             </span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;  6        1    &gt;= 3    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;  6        2, 3 &lt;= 4                                 Y          </span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 4 &lt;= 2                                 Y &amp; Elim   </span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;  9        0    0       Y                                       </span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;  9        0    1-4     MF &gt;= 0.25                              </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;  9        0    &gt;= 5    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;  9        1    0       Y                                       </span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;  9        1    1-3     MF &gt;= 0.25                              </span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt;  9        1    4       &gt;= 0.66 &amp; MF &gt;= 0.25 &lt; 0.66             </span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;  9        1    &gt;= 5    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt;  9        2    &lt;= 4                         Y                  </span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;  9        2    &gt;= 5    Suspend              Suspend Suspend    </span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;  9        3, 4 &lt;= 6                                 Y          </span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt;  9        &gt;= 5 &lt;= 4                                 Y &amp; Elim   </span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt; Patients = treated at the current dose, DLTs = DLTs observed, Pending = assessment not yet completed</span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt; STFT = total follow-up time of the pending patients divided by the length of the assessment window</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt; Accrual is suspended when more than 49% of the patients are pending</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt; MF = shortest follow-up time of the pending patients divided by the length of the assessment window</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt; While patients are pending, escalation requires MF &gt;= 0.25; otherwise accrual is suspended</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; Y &amp; Elim = de-escalate and eliminate this dose and all higher doses</span></span></code></pre></div>
+<p>Every estimate of BE-BOIN, for the escalation, for opening and
+closing backfill doses and for conflicts, imputes the pending patients
+with the single mean imputation of TITE-BOIN. Patients who arrive while
+the escalation is suspended are backfilled with the rules of BF-BOIN.
+With a window of three months and two patients a month, the two designs
+can be compared on the same scenario; Chen et al. (2026) report shorter
+trials for BE-BOIN.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>slow_design <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.25</span>, <span class="at">p_true =</span> p_true, <span class="at">p_resp =</span> p_resp,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                    <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">window =</span> <span class="dv">3</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                    <span class="at">accrual_rate =</span> <span class="dv">2</span>, <span class="at">n_earlystop =</span> <span class="dv">9</span>, <span class="at">n_trials =</span> <span class="dv">2000</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                    <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>oc_be <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_be_boin, slow_design)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>oc_be</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; BE-BOIN operating characteristics (Chen et al., 2026)</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.25</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;   trials          : 2000</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;   cohorts         : 10 of size 3</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;   escalation size : 30</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;   backfill cap    : 12 patients per dose</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;   lambda_e / _d   : 0.1968 / 0.2984</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;   window          : 3 (DLT), 3 (response)</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt;   accrual         : 2 patients per unit of time (exponential)</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt;                         DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)       4.0 12.0 25.0 43.0 63.0               </span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; True response rate (%) 10.0 20.0 30.0 45.0 58.0               </span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; MTD selected (%)        3.5 31.6 54.1 10.4  0.4            0.0</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; Patients treated        7.0 10.6  8.5  3.2  0.4           29.8</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt;   of which backfilled   1.9  2.8  1.2  0.2  0.0            6.1</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; Patients with DLT       0.3  1.3  2.1  1.4  0.2            5.4</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; Doses above a true DLT rate of 0.25: DL4, DL5</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt;   Patients treated there              : 12.2%</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt;   Trials treating any patient there   : 49.3%</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt;   Trials selecting an MTD there       : 10.8%</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#&gt; Backfilling and timing</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt;   Trials with backfilled patients     : 70.7%</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co">#&gt;   Average trial duration              : 22.3</span></span>
+<span id="cb5-33"><a href="#cb5-33" tabindex="-1"></a><span class="co">#&gt;   Trials in which the escalation waited: 99.7%</span></span>
+<span id="cb5-34"><a href="#cb5-34" tabindex="-1"></a><span class="co">#&gt;   Average time the escalation waited  : 8.1</span></span>
+<span id="cb5-35"><a href="#cb5-35" tabindex="-1"></a></span>
+<span id="cb5-36"><a href="#cb5-36" tabindex="-1"></a>oc_bf_slow <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_bf_boin, slow_design)</span>
+<span id="cb5-37"><a href="#cb5-37" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb5-38"><a href="#cb5-38" tabindex="-1"></a>  <span class="st">&quot;BF-BOIN&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="at">MTD =</span> oc_bf_slow<span class="sc">$</span>sel_percent[[<span class="dv">3</span>]],</span>
+<span id="cb5-39"><a href="#cb5-39" tabindex="-1"></a>                <span class="at">patients =</span> oc_bf_slow<span class="sc">$</span>total_n_pts,</span>
+<span id="cb5-40"><a href="#cb5-40" tabindex="-1"></a>                <span class="at">backfilled =</span> oc_bf_slow<span class="sc">$</span>total_n_bf,</span>
+<span id="cb5-41"><a href="#cb5-41" tabindex="-1"></a>                <span class="at">months =</span> oc_bf_slow<span class="sc">$</span>duration_mean),</span>
+<span id="cb5-42"><a href="#cb5-42" tabindex="-1"></a>  <span class="st">&quot;BE-BOIN&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="at">MTD =</span> oc_be<span class="sc">$</span>sel_percent[[<span class="dv">3</span>]],</span>
+<span id="cb5-43"><a href="#cb5-43" tabindex="-1"></a>                <span class="at">patients =</span> oc_be<span class="sc">$</span>total_n_pts,</span>
+<span id="cb5-44"><a href="#cb5-44" tabindex="-1"></a>                <span class="at">backfilled =</span> oc_be<span class="sc">$</span>total_n_bf,</span>
+<span id="cb5-45"><a href="#cb5-45" tabindex="-1"></a>                <span class="at">months =</span> oc_be<span class="sc">$</span>duration_mean)</span>
+<span id="cb5-46"><a href="#cb5-46" tabindex="-1"></a>), <span class="dv">1</span>)</span>
+<span id="cb5-47"><a href="#cb5-47" tabindex="-1"></a><span class="co">#&gt;          MTD patients backfilled months</span></span>
+<span id="cb5-48"><a href="#cb5-48" tabindex="-1"></a><span class="co">#&gt; BF-BOIN 54.1     33.2        9.7   31.4</span></span>
+<span id="cb5-49"><a href="#cb5-49" tabindex="-1"></a><span class="co">#&gt; BE-BOIN 54.1     29.8        6.1   22.3</span></span></code></pre></div>
+</div>
+<div id="agreement-with-the-boin-and-tite-boin-designs" class="section level2">
+<h2>Agreement with the BOIN and TITE-BOIN designs</h2>
+<p>The DLT variates of the escalation are drawn from R’s stream exactly
+as in <code>sim_boin()</code>, and arrivals, backfill patients and
+responses have generators of their own. When no dose is ever opened for
+backfilling, the trials are therefore those of <code>sim_boin()</code>
+with the same seed, and those of <code>sim_tite_boin()</code> for
+BE-BOIN with <code>no_slot = &quot;wait&quot;</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>no_backfill <span class="ot">&lt;-</span> <span class="fu">sim_bf_boin</span>(<span class="at">target =</span> <span class="fl">0.25</span>, <span class="at">p_true =</span> p_true,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                           <span class="at">p_resp =</span> <span class="fu">rep</span>(<span class="dv">0</span>, <span class="dv">5</span>), <span class="at">n_cohort =</span> <span class="dv">10</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                           <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">window =</span> <span class="dv">1</span>, <span class="at">accrual_rate =</span> <span class="dv">3</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>                           <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">7</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>plain_boin <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.25</span>, <span class="at">p_true =</span> p_true, <span class="at">n_cohort =</span> <span class="dv">10</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>                       <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">7</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">all.equal</span>(no_backfill<span class="sc">$</span>sel_percent, plain_boin<span class="sc">$</span>sel_percent)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="fu">all.equal</span>(no_backfill<span class="sc">$</span>n_pts_dose, plain_boin<span class="sc">$</span>n_pts_dose)</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+</div>
+<div id="how-the-implementation-is-checked" class="section level2">
+<h2>How the implementation is checked</h2>
+<ul>
+<li>The operating characteristics of Table 4 of Zhao et al. (2024),
+twelve scenarios of BF-BOIN and five of BOIN, are reproduced within
+simulation error, durations included.</li>
+<li>The trial example of Figure 1 of Zhao et al. (2024) and that of
+Section S2 of the supplementary materials of Chen et al. (2026) are
+replayed patient by patient, with the random numbers scripted to give
+the outcomes of the articles.</li>
+<li>The decision tables of Chen et al. (2025) and of the supplementary
+materials of Chen et al. (2026) are reproduced entry by entry.</li>
+<li>The simulated trials agree exactly, trial by trial, with a separate
+implementation written in Python and run on a replica of R’s random
+number stream, over 2,700 trials of both designs and several
+settings.</li>
+<li>Without backfilling the trials are identical to those of the BOIN
+and TITE-BOIN engines, as shown above.</li>
+</ul>
+<p>Chen et al. (2026) give their scenarios only as figures, so their
+operating characteristics cannot be reproduced number for number.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Zhao, Y., Yuan, Y., Korn, E. L. and Freidlin, B. (2024). Backfilling
+Patients in Phase I Dose-Escalation Trials Using Bayesian Optimal
+Interval Design (BOIN). <em>Clinical Cancer Research</em>, 30(4),
+673-679.</p>
+<p>Chen, K., Zhao, Y., Takeda, K. and Yuan, Y. (2026). BE-BOIN: A Dose
+Optimization Design Accommodating Backfill and Late-Onset Toxicity.
+<em>Therapeutic Innovation and Regulatory Science</em>.</p>
+<p>Chen, K., Chen, T.-Y., Zhang, Y., Lin, R. and Yuan, Y. (2025).
+Practical Considerations for Using the TITE-BOIN Design to Handle
+Late-Onset Toxicity or Fast Accrual in Phase I Trials. <em>Clinical
+Cancer Research</em>, 31(13), 2573-2580.</p>
+<p>Takeda, K., Zhu, J. and Hirakawa, A. (2025). BF-BOIN-ET: A Backfill
+Bayesian Optimal Interval Design Using Efficacy and Toxicity Outcomes
+for Dose Optimization. <em>Pharmaceutical Statistics</em>, 24(2),
+e2470.</p>
+<p>Liu, S. and Yuan, Y. (2015). Bayesian Optimal Interval Designs for
+Phase I Clinical Trials. <em>Journal of the Royal Statistical Society:
+Series C</em>, 64, 507-523.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
