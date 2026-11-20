@@ -49,11 +49,45 @@
 #'     \item{\code{\link{comb_boin_next}}}{The combination for the next cohort of a trial in progress, with print and plot methods.}
 #'   }
 #'
+#' @section Optimal biological dose (BOIN-ET):
+#'   \describe{
+#'     \item{\code{\link{boin_et_boundary}}}{Boundaries of the BOIN-ET design of Takeda, Taguri and Morita (2018), which decides from both the DLT and the response.}
+#'     \item{\code{\link{boin_et_decision_table}}}{Decision table indexed by DLTs and responses, with a print method.}
+#'     \item{\code{\link{sim_boin_et}}}{Operating characteristics of BOIN-ET for one scenario of DLT and response probabilities, with the selection of the optimal biological dose (OBD).}
+#'     \item{\code{\link{sim_boin_et_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{boin_et_simulate}}}{Raw trial data from the BOIN-ET engine.}
+#'     \item{\code{\link{boin_et_select_obd}}}{Selection of the OBD from completed trials, with the estimators and selection rules of the 'boinet' package.}
+#'     \item{\code{\link{sim_tite_boin_et}}}{Operating characteristics of the time-to-event TITE-BOIN-ET design of Takeda, Morita and Taguri (2020).}
+#'     \item{\code{\link{sim_tite_boin_et_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{tite_boin_et_simulate}}}{Raw trial data from the TITE-BOIN-ET engine.}
+#'     \item{\code{\link{sim_bf_boin_et}}}{Operating characteristics of the backfill BF-BOIN-ET design of Takeda, Zhu and Hirakawa (2025).}
+#'     \item{\code{\link{sim_bf_boin_et_multi}}}{The same for several scenarios.}
+#'   }
+#'
+#' @section Optimal biological dose (BOIN12 and TITE-BOIN12):
+#'   \describe{
+#'     \item{\code{\link{boin12_decision_table}}}{Desirability scores of the BOIN12 design of Lin et al. (2020), indexed by patients, DLTs and responses.}
+#'     \item{\code{\link{sim_boin12}}}{Operating characteristics of BOIN12 for one scenario of DLT and response probabilities, with the selection of the OBD.}
+#'     \item{\code{\link{sim_boin12_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{boin12_simulate}}}{Raw trial data from the BOIN12 engine.}
+#'     \item{\code{\link{boin12_select_obd}}}{OBD selection from completed trials.}
+#'     \item{\code{\link{sim_tite_boin12}}}{Operating characteristics of the time-to-event TITE-BOIN12 design of Zhou et al. (2022).}
+#'     \item{\code{\link{sim_tite_boin12_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{tite_boin12_simulate}}}{Raw trial data from the TITE-BOIN12 engine.}
+#'   }
+#'
 #' @section The 3+3 design:
 #'   \describe{
 #'     \item{\code{\link{oc_3p3}}}{Operating characteristics of the traditional 3+3 design, in closed form.}
 #'     \item{\code{\link{sim_3p3}}}{The same design by simulation, as a check on the closed form.}
 #'     \item{\code{\link{decision_table_3p3}}}{Decision table of the 3+3 design, with print and plot methods.}
+#'   }
+#'
+#' @section Tables and figures:
+#'   \describe{
+#'     \item{\code{\link{oc_scenarios}}}{True scenarios with the utilities and the true MTDs and OBDs, with print and plot methods.}
+#'     \item{\code{\link{oc_results}}}{Results of several designs in one long table, with print and plot methods.}
+#'     \item{\code{\link{oc_compare}}}{Several designs judged against the true doses, with print and plot methods.}
 #'   }
 #'
 #' @references
@@ -84,6 +118,31 @@
 #'   Finding in Drug-Combination Trials. Statistical Methods in Medical
 #'   Research, 26(5), 2155-2167.
 #'
+#'   Takeda, K., Taguri, M. and Morita, S. (2018). BOIN-ET: Bayesian optimal
+#'   interval design for dose finding based on both efficacy and toxicity
+#'   outcomes. Pharmaceutical Statistics, 17(4), 383-395.
+#'   \doi{10.1002/pst.1864}
+#'
+#'   Takeda, K., Morita, S. and Taguri, M. (2020). TITE-BOIN-ET: Time-to-event
+#'   Bayesian optimal interval design to accelerate dose-finding based on both
+#'   efficacy and toxicity outcomes. Pharmaceutical Statistics, 19, 335-349.
+#'   \doi{10.1002/pst.1995}
+#'
+#'   Takeda, K., Zhu, J. and Hirakawa, A. (2025). BF-BOIN-ET: A backfill
+#'   Bayesian optimal interval design using efficacy and toxicity outcomes for
+#'   dose optimization. Pharmaceutical Statistics, 24, e2470.
+#'   \doi{10.1002/pst.2470}
+#'
+#'   Lin, R., Zhou, Y., Yan, F., Li, D. and Yuan, Y. (2020). BOIN12: Bayesian
+#'   optimal interval phase I/II trial design for utility-based dose finding
+#'   in immunotherapy and targeted therapies. JCO Precision Oncology, 4,
+#'   1393-1402. \doi{10.1200/PO.20.00257}
+#'
+#'   Zhou, Y., Lin, R., Lee, J. J., Li, D., Wang, L., Li, R. and Yuan, Y.
+#'   (2022). TITE-BOIN12: A Bayesian phase I/II trial design to find the
+#'   optimal biological dose with late-onset toxicity and efficacy. Statistics
+#'   in Medicine, 41(11), 1918-1931. \doi{10.1002/sim.9337}
+#'
 #' @keywords internal
 "_PACKAGE"
 
@@ -100,3 +159,7 @@ NULL
 # plot.comb_boin_next(), which ggplot2 resolves by non-standard evaluation.
 globalVariables(c("n_pts", "n_tox", "decision", "n_pending", "fill_group",
                   "label", "dose_a", "dose_b", "status", "text_colour"))
+
+# Column names of the data frames built inside plot.oc_scenarios(),
+# plot.oc_results() and plot.oc_compare().
+globalVariables(c("dose", "value", "series", "p_true", "design", "scenario"))

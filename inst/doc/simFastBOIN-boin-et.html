@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Optimal dose finding with the BOIN-ET family</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Optimal dose finding with the BOIN-ET
+family</h1>
+
+
+
+<div id="why-the-optimal-biological-dose" class="section level2">
+<h2>Why the optimal biological dose</h2>
+<p>For chemotherapy the most effective dose is usually taken to be the
+most toxic one that is still acceptable, the maximum tolerated dose
+(MTD). For targeted and immune therapies the response may level off, or
+even fall, below the MTD, and the aim is then the optimal biological
+dose (OBD), which weighs the response against the toxicity. The BOIN-ET
+design of Takeda, Taguri and Morita (2018) decides the next dose from
+both the DLT rate and the response rate at the current dose, and selects
+the OBD at the end of the trial.</p>
+<p>The package provides four designs of this family:</p>
+<ul>
+<li><strong>BOIN-ET</strong> (Takeda et al., 2018), in which every
+cohort is assessed before the next one is dosed:
+<code>sim_boin_et()</code> and <code>sim_boin_et_multi()</code>;</li>
+<li><strong>TITE-BOIN-ET</strong> (Takeda, Morita and Taguri, 2020),
+which doses new patients while earlier ones are still assessed:
+<code>sim_tite_boin_et()</code> and
+<code>sim_tite_boin_et_multi()</code>;</li>
+<li><strong>BF-BOIN-ET</strong> (Takeda, Zhu and Hirakawa, 2025), which
+treats at lower doses the patients who arrive while a cohort is
+assessed: <code>sim_bf_boin_et()</code> and
+<code>sim_bf_boin_et_multi()</code>;</li>
+<li><strong>BOIN-ETC</strong> (Kakizume, Takeda, Taguri and Morita,
+2024), for two drugs given together, which runs BOIN-ET in subtrials of
+the dose matrix: <code>sim_boin_etc()</code> and
+<code>sim_boin_etc_multi()</code>.</li>
+</ul>
+<p>The rules follow the R packages of the authors, ‘boinet’ (Yamaguchi,
+Takeda and Maruo, 2025) for the first two and ‘bfboinet’ for the third,
+with the changes described below, and the article for BOIN-ETC, with the
+rules of the code of the authors as options. The trials and the
+selection of the OBD run in C++.</p>
+</div>
+<div id="the-boundaries-and-the-decision-table" class="section level2">
+<h2>The boundaries and the decision table</h2>
+<p>The DLT rate at the current dose is compared with two boundaries,
+<code>lambda1</code> and <code>lambda2</code>, and the response rate
+with one, <code>eta1</code>. They minimize the probability of an
+incorrect decision, as found by the grid search of
+<code>boinet::gridoptim()</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>bd <span class="ot">&lt;-</span> <span class="fu">boin_et_boundary</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>bd</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; BOIN-ET boundaries</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.6</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;   p_saf / p_tox        : 0.03 / 0.42</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;   p_saf_resp           : 0.36</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt;   lambda1 (escalate)   : 0.14</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;   lambda2 (de-escalate): 0.35</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;   eta1 (response)      : 0.48</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt;   probability of an incorrect decision: 0.04703</span></span></code></pre></div>
+<p>With a target DLT rate of 0.30, a target response rate of 0.60 and
+the design parameters of Takeda et al. (2018), the boundaries are 0.14
+for <code>lambda1</code>, 0.35 for <code>lambda2</code> and 0.48 for
+<code>eta1</code>, the values of the article. The decision at the
+current dose is then</p>
+<ul>
+<li><strong>E</strong>, escalate, when the DLT rate is at most
+<code>lambda1</code> and the response rate at most
+<code>eta1</code>;</li>
+<li><strong>S</strong>, stay, when the DLT rate is below
+<code>lambda2</code> and the response rate above <code>eta1</code>;</li>
+<li><strong>D</strong>, de-escalate, when the DLT rate is at least
+<code>lambda2</code>;</li>
+<li><strong>E/S/D</strong> otherwise, which moves to the dose with the
+highest observed response rate among the current dose and its neighbors,
+or escalates when the next higher dose has not been tried.</li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">boin_et_decision_table</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">6</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; BOIN-ET decision table</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   lambda1 = 0.14, lambda2 = 0.35, eta1 = 0.48</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 3 patients</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;     Responses</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; DLTs 0     1     2  3 </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;    0 E     E     S  S </span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;    1 E/S/D E/S/D S  S </span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;    2 D     D     D  D </span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;    3 D*    D*    D* D*</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 6 patients</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;     Responses</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; DLTs 0     1     2     3  4  5  6 </span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;    0 E     E     E     S  S  S  S </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;    1 E/S/D E/S/D E/S/D S  S  S  S </span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;    2 E/S/D E/S/D E/S/D S  S  S  S </span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;    3 D     D     D     D  D  D  D </span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;    4 D*    D*    D*    D* D* D* D*</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt;    5 D*    D*    D*    D* D* D* D*</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt;    6 D*    D*    D*    D* D* D* D*</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; E = escalate, S = stay, D = de-escalate, E/S/D = choose among the current and neighboring doses;</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; * = the dose is no longer admissible</span></span></code></pre></div>
+<p>These are the decisions of Table 2 of Takeda et al. (2018). A star
+marks the counts that make a dose inadmissible: by default, as in
+‘boinet’, a dose is excluded when the posterior probability that its DLT
+rate exceeds <code>target</code> is above
+<code>cutoff_eli = 0.95</code>, or when the posterior probability that
+its response rate is below <code>p_saf_resp</code> is above
+<code>cutoff_eli_resp = 0.99</code>. <code>p_eli</code> and
+<code>p_eli_resp</code> change the two rates; the simulations of the
+article exclude a dose when the posterior probability that its DLT rate
+is below 0.40 is less than 0.10, or that its response rate is above 0.20
+is less than 0.10 (<code>p_eli = 0.40</code>,
+<code>p_eli_resp = 0.20</code>, <code>cutoff_eli = 0.90</code> and
+<code>cutoff_eli_resp = 0.90</code>).</p>
+</div>
+<div id="operating-characteristics-for-one-scenario" class="section level2">
+<h2>Operating characteristics for one scenario</h2>
+<p>Scenario 1 of Takeda et al. (2018) has six doses, twelve cohorts of
+three patients and a trial that starts at the lowest dose.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>p_true <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.30</span>, <span class="fl">0.35</span>, <span class="fl">0.40</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>p_resp <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.35</span>, <span class="fl">0.55</span>, <span class="fl">0.65</span>, <span class="fl">0.75</span>, <span class="fl">0.70</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>oc <span class="ot">&lt;-</span> <span class="fu">sim_boin_et</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>                  <span class="at">p_resp =</span> p_resp, <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>                  <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>oc</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; BOIN-ET operating characteristics</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.6</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;   trials               : 2000</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt;   cohorts              : 12 of size 3</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt;   max sample size      : 36</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt;   lambda1 / lambda2    : 0.14 / 0.35</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt;   eta1                 : 0.48</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt;   OBD selection        : max_resp with observed response rates</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt;                        DL1  DL2  DL3  DL4  DL5  DL6 Total / No OBD</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)      5.0 15.0 25.0 30.0 35.0 40.0               </span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; True response rate (%) 5.0 35.0 55.0 65.0 75.0 70.0               </span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; OBD selected (%)       1.5 16.1 47.1 26.7  7.0  0.5            1.1</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; Patients treated       3.5  8.9 14.3  7.1  1.8  0.2           35.8</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; Patients with DLT      0.2  1.3  3.6  2.2  0.6  0.1            8.0</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; Patients with response 0.2  3.1  7.9  4.7  1.4  0.1           17.3</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; Trials stopped early: 1.1%</span></span></code></pre></div>
+<p>The output gives the percentage of trials selecting each dose as the
+OBD, the average numbers of patients, DLTs and responses at each dose,
+and the percentage of trials stopped early. Here dose 3 is selected most
+often, in 47 percent of the trials, and 1.1 percent of the trials select
+no OBD.</p>
+<p>Several scenarios are run with <code>sim_boin_et_multi()</code>. In
+scenario 7 of the article the response rate peaks at dose 2 while the
+DLT rate goes on rising.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>scenarios <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Scenario 1&quot;</span>, <span class="at">p_true =</span> p_true, <span class="at">p_resp =</span> p_resp),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Scenario 7&quot;</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.35</span>, <span class="fl">0.45</span>, <span class="fl">0.55</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>       <span class="at">p_resp =</span> <span class="fu">c</span>(<span class="fl">0.30</span>, <span class="fl">0.70</span>, <span class="fl">0.60</span>, <span class="fl">0.50</span>, <span class="fl">0.40</span>, <span class="fl">0.30</span>))</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">sim_boin_et_multi</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">scenarios =</span> scenarios,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>                  <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>                  <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; BOIN-ET operating characteristics across 2 scenarios</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.6</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;   trials each          : 1000</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;   max sample size      : 36</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt;   OBD selection        : max_resp with observed response rates</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;    Scenario                   Item  DL1  DL2  DL3  DL4  DL5  DL6 Total / No OBD</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;  Scenario 1      True DLT rate (%)  5.0 15.0 25.0 30.0 35.0 40.0               </span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;             True response rate (%)  5.0 35.0 55.0 65.0 75.0 70.0               </span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;                   OBD selected (%)  1.7 17.0 47.4 26.5  6.1  0.3            1.0</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt;                   Patients treated  3.5  9.1 14.4  7.0  1.7  0.2           35.9</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;                  Patients with DLT  0.2  1.4  3.6  2.2  0.6  0.1            8.0</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;             Patients with response  0.2  3.1  7.9  4.6  1.2  0.1           17.3</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;  Scenario 7      True DLT rate (%)  5.0 15.0 25.0 35.0 45.0 55.0               </span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;             True response rate (%) 30.0 70.0 60.0 50.0 40.0 30.0               </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;                   OBD selected (%)  3.0 80.8 12.1  3.3  0.7  0.0            0.1</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;                   Patients treated  5.6 25.5  3.4  1.1  0.4  0.1           36.0</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;                  Patients with DLT  0.3  3.9  0.8  0.4  0.1  0.1            5.6</span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt;             Patients with response  1.7 17.8  2.1  0.6  0.1  0.0           22.3</span></span></code></pre></div>
+</div>
+<div id="selecting-the-obd" class="section level2">
+<h2>Selecting the OBD</h2>
+<p>At the end of a trial the DLT rates of the doses tried are made
+monotone by isotonic regression, and the response rates are estimated
+with one of three estimators (<code>est_method</code>): the observed
+rates (the default), the model-averaged unimodal isotonic regression of
+Lin and Yin (2017) (<code>&quot;multi_iso&quot;</code>), or the fractional
+polynomial logistic regression of Takeda et al. (2018)
+(<code>&quot;fp_logistic&quot;</code>, which needs the ‘mfp’ package). The OBD is
+then chosen among the admissible doses with one of four rules
+(<code>obd_method</code>): the highest estimated response rate up to the
+estimated MTD (<code>&quot;max_resp&quot;</code>, the default), or the highest
+value of one of the three utilities compared by Yamaguchi et al. (2024)
+(<code>&quot;utility_weighted&quot;</code>,
+<code>&quot;utility_truncated_linear&quot;</code> and
+<code>&quot;utility_scoring&quot;</code>).</p>
+<p><code>boin_et_select_obd()</code> selects the OBD from the final data
+of trials, so the same simulated trials can be judged under every
+rule.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>oc_kept <span class="ot">&lt;-</span> <span class="fu">sim_boin_et</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                       <span class="at">p_resp =</span> p_resp, <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                       <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">keep_trials =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>tr <span class="ot">&lt;-</span> oc_kept<span class="sc">$</span>trials</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>select_percent <span class="ot">&lt;-</span> <span class="cf">function</span>(est_method, obd_method) {</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  obd <span class="ot">&lt;-</span> <span class="fu">boin_et_select_obd</span>(<span class="at">n_pts =</span> tr<span class="sc">$</span>n_pts, <span class="at">n_tox =</span> tr<span class="sc">$</span>n_tox,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>                            <span class="at">n_resp =</span> tr<span class="sc">$</span>n_resp, <span class="at">target =</span> <span class="fl">0.30</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>                            <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">est_method =</span> est_method,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>                            <span class="at">obd_method =</span> obd_method,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>                            <span class="at">early_stop =</span> tr<span class="sc">$</span>early_stop)<span class="sc">$</span>obd</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="fu">as.numeric</span>(<span class="fu">table</span>(<span class="fu">factor</span>(obd, <span class="at">levels =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>))) <span class="sc">/</span> <span class="fu">length</span>(obd) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>}</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>rules <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;max_resp&quot;</span>, <span class="st">&quot;utility_weighted&quot;</span>, <span class="st">&quot;utility_truncated_linear&quot;</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>           <span class="st">&quot;utility_scoring&quot;</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>selection <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="fu">t</span>(<span class="fu">sapply</span>(rules, <span class="cf">function</span>(m) <span class="fu">select_percent</span>(<span class="st">&quot;observed&quot;</span>, m))),</span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>  <span class="st">&quot;max_resp, multi_iso&quot;</span> <span class="ot">=</span> <span class="fu">select_percent</span>(<span class="st">&quot;multi_iso&quot;</span>, <span class="st">&quot;max_resp&quot;</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">colnames</span>(selection) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;DL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="fu">round</span>(selection, <span class="dv">1</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;                          DL1  DL2  DL3  DL4  DL5 DL6</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; max_resp                 1.5 16.1 47.1 26.7  7.0 0.5</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; utility_weighted         1.5 16.4 44.0 28.5  7.6 0.8</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt; utility_truncated_linear 5.9 34.3 39.1 15.7  3.3 0.4</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt; utility_scoring          2.1 16.6 39.4 29.8 10.1 1.0</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt; max_resp, multi_iso      0.2 14.4 48.9 27.7  7.0 0.5</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(selection[<span class="st">&quot;max_resp&quot;</span>, ]), <span class="fu">unname</span>(oc_kept<span class="sc">$</span>sel_percent))</span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<p>The first row is the selection of <code>sim_boin_et()</code>, which
+calls <code>boin_et_select_obd()</code> with the same defaults. The
+fractional polynomial is fitted once for every distinct set of final
+data and takes longer:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">sim_boin_et</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>            <span class="at">p_resp =</span> p_resp, <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>            <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">est_method =</span> <span class="st">&quot;fp_logistic&quot;</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span></code></pre></div>
+</div>
+<div id="dose-moves-that-differ-from-boinet" class="section level2">
+<h2>Dose moves that differ from ‘boinet’</h2>
+<p>After each cohort the admissibility of every dose is derived again
+from its data, and the trial stops early when no dose is admissible, or
+when the dose should be lowered and no admissible dose is found at or
+below the intended one. When the intended dose is not admissible, a stay
+or a de-escalation moves to the highest admissible dose below it, and an
+escalation to the lowest admissible dose above it, or stays when there
+is none.</p>
+<p>Two rules differ from those of ‘boinet’ 1.6.0. Takeda et al. (2018)
+do not allow dose skipping during escalation, so a dose excluded by its
+DLT data also excludes every higher dose, as in the later BF-BOIN-ET
+design and the ‘bfboinet’ package, and an escalation from the highest
+dose ends the trial when that dose is excluded. In ‘boinet’, an
+escalation can skip a dose excluded by its DLT data and reach an untried
+higher dose, and an escalation from the highest dose stays there even
+when it is excluded. <code>boinet_compatible = TRUE</code> applies these
+rules of ‘boinet’ in every BOIN-ET and TITE-BOIN-ET function.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>skip_design <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                    <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.20</span>, <span class="fl">0.45</span>, <span class="fl">0.50</span>, <span class="fl">0.55</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>                    <span class="at">p_resp =</span> <span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.20</span>, <span class="fl">0.30</span>, <span class="fl">0.50</span>, <span class="fl">0.60</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>                    <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">2000</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>                    <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>oc_default <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_boin_et, skip_design)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>oc_boinet <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_boin_et,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>                     <span class="fu">c</span>(skip_design, <span class="fu">list</span>(<span class="at">boinet_compatible =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">default =</span> oc_default<span class="sc">$</span>n_pts_dose,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>            <span class="at">boinet =</span> oc_boinet<span class="sc">$</span>n_pts_dose), <span class="dv">2</span>)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt;          DL1   DL2  DL3  DL4  DL5</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; default 5.20 14.65 9.73 4.77 1.13</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; boinet  4.84 11.57 9.47 6.89 3.05</span></span></code></pre></div>
+<p>Doses 4 and 5, with DLT probabilities of 0.50 and 0.55, receive 5.9
+patients per trial on average under the default rules and 9.9 under
+those of ‘boinet’, which let an escalation from dose 2 skip dose 3 once
+it is excluded.</p>
+</div>
+<div id="tite-boin-et" class="section level2">
+<h2>TITE-BOIN-ET</h2>
+<p>When the DLT and the response take long to assess compared with the
+time between arrivals, TITE-BOIN-ET doses new patients while earlier
+ones are still assessed. A patient still under assessment counts in the
+DLT and response rates of a dose by the fraction of the window followed
+so far (Takeda et al., 2020), and the decision rule of BOIN-ET is
+applied to these rates. The admissibility of the doses counts such a
+patient as a patient without the event, as in ‘boinet’.</p>
+<p>The first patient of a cohort arrives at the time of the previous
+decision, and the next decision is due when the next patient arrives.
+While fewer than a share <code>min_completed_share</code> of the
+patients at the current dose have finished both assessments, the
+decision waits for the next assessment to end. The default, 0.5, is the
+rule of <code>boinet::tite.boinet()</code>. The simulations of Takeda et
+al. (2020) did not wait (<code>min_completed_share = 0</code>), and the
+article recommends such a rule when the accrual is fast. By default the
+times to DLT and to response are Weibull, with
+<code>late_fraction</code> and <code>resp_late_fraction</code> of the
+events in the second half of each window, and they are linked by a
+Gaussian copula with correlation <code>resp_cor</code>.</p>
+<p>The setting of Takeda et al. (2020) is a DLT window of 28 days, a
+response window of 56 days and one patient every 14 days; the unit of
+time is the day.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>tite_design <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true,</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>                    <span class="at">p_resp =</span> p_resp, <span class="at">n_cohort =</span> <span class="dv">12</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                    <span class="at">window =</span> <span class="dv">28</span>, <span class="at">resp_window =</span> <span class="dv">56</span>, <span class="at">accrual_rate =</span> <span class="dv">1</span> <span class="sc">/</span> <span class="dv">14</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>                    <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>oc_tite <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_tite_boin_et, tite_design)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>oc_tite</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; TITE-BOIN-ET operating characteristics</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.6</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;   trials               : 1000</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;   cohorts              : 12 of size 3</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;   max sample size      : 36</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;   lambda1 / lambda2    : 0.14 / 0.35</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;   eta1                 : 0.48</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt;   OBD selection        : max_resp with observed response rates</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt;                        DL1  DL2  DL3  DL4  DL5  DL6 Total / No OBD</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)      5.0 15.0 25.0 30.0 35.0 40.0               </span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; True response rate (%) 5.0 35.0 55.0 65.0 75.0 70.0               </span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; OBD selected (%)       1.1 18.0 44.8 26.9  6.1  0.4            2.7</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; Patients treated       4.0  9.3 13.5  6.9  1.8  0.2           35.6</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; Patients with DLT      0.2  1.5  3.4  2.1  0.7  0.1            7.9</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a><span class="co">#&gt; Patients with response 0.2  3.2  7.4  4.5  1.4  0.2           16.9</span></span>
+<span id="cb8-24"><a href="#cb8-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-25"><a href="#cb8-25" tabindex="-1"></a><span class="co">#&gt; Trials stopped early: 2.7%</span></span>
+<span id="cb8-26"><a href="#cb8-26" tabindex="-1"></a><span class="co">#&gt; Average trial duration: 616.5</span></span>
+<span id="cb8-27"><a href="#cb8-27" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" tabindex="-1"></a>oc_tite_0 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_tite_boin_et,</span>
+<span id="cb8-29"><a href="#cb8-29" tabindex="-1"></a>                     <span class="fu">c</span>(tite_design, <span class="fu">list</span>(<span class="at">min_completed_share =</span> <span class="dv">0</span>)))</span>
+<span id="cb8-30"><a href="#cb8-30" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb8-31"><a href="#cb8-31" tabindex="-1"></a>  <span class="st">&quot;wait for half&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(oc_tite<span class="sc">$</span>sel_percent, <span class="at">weeks =</span> oc_tite<span class="sc">$</span>duration <span class="sc">/</span> <span class="dv">7</span>),</span>
+<span id="cb8-32"><a href="#cb8-32" tabindex="-1"></a>  <span class="st">&quot;no wait&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(oc_tite_0<span class="sc">$</span>sel_percent, <span class="at">weeks =</span> oc_tite_0<span class="sc">$</span>duration <span class="sc">/</span> <span class="dv">7</span>)</span>
+<span id="cb8-33"><a href="#cb8-33" tabindex="-1"></a>), <span class="dv">1</span>)</span>
+<span id="cb8-34"><a href="#cb8-34" tabindex="-1"></a><span class="co">#&gt;               DL1  DL2  DL3  DL4 DL5 DL6 weeks</span></span>
+<span id="cb8-35"><a href="#cb8-35" tabindex="-1"></a><span class="co">#&gt; wait for half 1.1 18.0 44.8 26.9 6.1 0.4  88.1</span></span>
+<span id="cb8-36"><a href="#cb8-36" tabindex="-1"></a><span class="co">#&gt; no wait       0.9 20.7 45.6 23.0 7.2 0.3  77.1</span></span></code></pre></div>
+<p>The trials last 88 weeks on average with the default rule and 77
+weeks without waiting. The duration runs from the arrival of the first
+patient to the last decision, which is the end of both assessments of
+every patient when all cohorts are enrolled. The durations reported by
+Takeda et al. (2020) correspond to counting also the interval between
+arrivals before the first patient.</p>
+</div>
+<div id="bf-boin-et" class="section level2">
+<h2>BF-BOIN-ET</h2>
+<p>In BF-BOIN-ET a cohort is treated at the current dose, and the next
+cohort starts with the first patient who arrives once the DLT outcomes
+of the cohort are known. The patients who arrive in between are
+backfilled one by one, when the current dose is not the lowest, to the
+lower dose with the highest utility among those with a promising
+response rate. The utility is defined by the scores <code>psi00</code>,
+<code>psi_dlt_no_resp</code>, <code>psi_resp_no_dlt</code> and
+<code>psi11</code> of a patient without DLT or response, with a DLT
+only, with a response only and with both. The dose escalation uses the
+DLT rate at the current dose with the boundaries of BOIN, and stays
+after 1 DLT in 3 patients. A dose with <code>n_elimination</code>
+patients or more is excluded for good when its DLT or response data are
+poor, a dose excluded by its DLT data taking every higher dose with it.
+The OBD is the admissible dose up to the estimated MTD with the highest
+utility. The rules are those of
+<code>bfboinet::get.oc.backboinet()</code>.</p>
+<p>The example of ‘bfboinet’ has five doses, ten cohorts of three,
+windows of one month and three patients a month; the unit of time is the
+month.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>bf_design <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.25</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>                  <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.03</span>, <span class="fl">0.05</span>, <span class="fl">0.20</span>, <span class="fl">0.22</span>, <span class="fl">0.45</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>                  <span class="at">p_resp =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.50</span>, <span class="fl">0.68</span>, <span class="fl">0.70</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>                  <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">window =</span> <span class="dv">1</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>                  <span class="at">accrual_rate =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>oc_bf <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_bf_boin_et, bf_design)</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>oc_bf</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; BF-BOIN-ET operating characteristics</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.25</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt;   trials               : 1000</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;   cohorts              : 10 of size 3</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt;   patients per dose    : 12 at most with backfill</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt;   lambda1 / lambda2    : 0.2365 / 0.3585</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt;   eta1                 : 0.1968</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt;                        DL1  DL2  DL3  DL4  DL5 Total / No OBD</span></span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)      3.0  5.0 20.0 22.0 45.0               </span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a><span class="co">#&gt; True response rate (%) 5.0 10.0 50.0 68.0 70.0               </span></span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a><span class="co">#&gt; OBD selected (%)       2.2  3.5 40.7 48.0  5.5            0.1</span></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co">#&gt; Patients treated       4.1  5.9 11.3  9.8  5.3           36.3</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="co">#&gt; Patients backfilled    0.7  1.4  4.5  2.8  0.2            9.5</span></span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt; Patients with DLT      0.1  0.3  2.2  2.1  2.4            7.2</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a><span class="co">#&gt; Patients with response 0.2  0.6  5.6  6.6  3.7           16.7</span></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a><span class="co">#&gt; Trials stopped early: 0%</span></span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co">#&gt; Average trial duration: 16.8</span></span></code></pre></div>
+<p>With <code>suspend = 0.33</code> the next cohort may start while a
+third of the patients at the current dose are still assessed for DLT,
+which is the BF-BOIN-ET-A design of Takeda et al. (2025); the default,
+<code>suspend = 0</code>, is their BF-BOIN-ET-C design.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>oc_bf_a <span class="ot">&lt;-</span> <span class="fu">do.call</span>(sim_bf_boin_et, <span class="fu">c</span>(bf_design, <span class="fu">list</span>(<span class="at">suspend =</span> <span class="fl">0.33</span>)))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="st">&quot;BF-BOIN-ET-C&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(oc_bf<span class="sc">$</span>sel_percent, <span class="at">patients =</span> oc_bf<span class="sc">$</span>total_n_pts,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>                     <span class="at">backfilled =</span> oc_bf<span class="sc">$</span>total_n_bf,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>                     <span class="at">months =</span> oc_bf<span class="sc">$</span>duration),</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="st">&quot;BF-BOIN-ET-A&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(oc_bf_a<span class="sc">$</span>sel_percent, <span class="at">patients =</span> oc_bf_a<span class="sc">$</span>total_n_pts,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>                     <span class="at">backfilled =</span> oc_bf_a<span class="sc">$</span>total_n_bf,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>                     <span class="at">months =</span> oc_bf_a<span class="sc">$</span>duration)</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>), <span class="dv">1</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;              DL1 DL2  DL3  DL4 DL5 patients backfilled months</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; BF-BOIN-ET-C 2.2 3.5 40.7 48.0 5.5     36.3        9.5   16.8</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; BF-BOIN-ET-A 3.2 3.5 40.8 45.5 6.2     33.6        6.1   13.3</span></span></code></pre></div>
+<p>The patients include the backfilled ones. The trials last 16.8 months
+on average under BF-BOIN-ET-C and 13.3 months under BF-BOIN-ET-A.</p>
+</div>
+<div id="boin-etc" class="section level2">
+<h2>BOIN-ETC</h2>
+<p>When two drugs are given together, the doses form a matrix, with the
+<code>L</code> levels of drug A in the rows and the <code>M</code>
+levels of drug B in the columns. BOIN-ETC (Kakizume et al., 2024)
+divides the matrix into subtrials along which the DLT rate increases and
+runs the rules of BOIN-ET in each of them, from its lowest combination.
+A subtrial ends when the combination chosen for the next cohort already
+has <code>n_earlystop</code> patients (6 by default, <code>n_stop</code>
+of the article), and that combination is the candidate of the subtrial.
+The first subtrial goes up drug A at the lowest level of drug B and then
+along the highest level of drug A,
+<code>A1B1, A2B1, ..., ALB1, ALB2, ..., ALBM</code>. The three versions
+then differ (<code>subtrials</code>):</p>
+<ul>
+<li><strong>BOIN-ETC1</strong> (<code>&quot;etc1&quot;</code>, the default) and
+<strong>BOIN-ETC2</strong> (<code>&quot;etc2&quot;</code>) run one subtrial per
+level of drug A, from level <code>L - 1</code> down to level 1, over
+levels 2 to <code>M</code> of drug B; when the candidate of the first
+subtrial is at level <code>l</code> of drug A and level 1 of drug B,
+they start at level <code>l - 1</code> of drug A. BOIN-ETC2 starts every
+subtrial at level 2 of drug B. BOIN-ETC1 starts it next to the candidate
+of the previous subtrial, and the article and its code differ there: the
+text and the figures start one level of drug B lower, diagonally below
+the candidate (<code>etc1_start = &quot;diagonal&quot;</code>, the default), and
+the code of the authors at the same level of drug B, directly below it
+(<code>etc1_start = &quot;below&quot;</code>), in both cases at level 2 or
+above.</li>
+<li><strong>BOIN-ETC3</strong> (<code>&quot;etc3&quot;</code>) runs L-shaped
+subtrials: the subtrial <code>j</code> goes up level <code>j + 1</code>
+of drug B to level <code>L - j</code> of drug A and then along that
+level of drug A to level <code>M</code> of drug B.</li>
+</ul>
+<p>The names follow the figures, the tables and the code of the article;
+the text of its Section 2.2 describes BOIN-ETC2 and BOIN-ETC3 the other
+way round. A combination is excluded when the posterior probability that
+its DLT rate exceeds <code>target</code> is above
+<code>cutoff_eli = 0.95</code>, and with it the higher combinations of
+its subtrial; the subtrial ends when its lowest combination is excluded,
+and the trial ends when that combination is A1B1. In the code of the
+authors, the choice among the neighboring combinations when the decision
+of BOIN-ET is E/S/D moves one combination down when the combination
+below the current one is untreated; <code>rule4 = &quot;authors_code&quot;</code>
+applies this rule, and <code>rule4 = &quot;paper&quot;</code>, the default, the
+rule of the text. Only <code>etc1_start = &quot;below&quot;</code> with
+<code>rule4 = &quot;authors_code&quot;</code> reproduces the allocation published
+for BOIN-ETC1.</p>
+<p>At the end of the trial the DLT rates are made monotone along both
+drugs by bivariate isotonic regression, the MTD combination of every
+level of drug A bounds the candidates of that level, and the optimal
+dose combination (ODC) is the treated, not excluded candidate with the
+highest posterior mean of the utility of BOIN12, with the scores
+<code>psi00</code> and <code>psi11</code> (40 and 60 by default).
+<code>boin_etc_select_obd()</code> applies this selection to completed
+trials. When candidates tie, <code>odc_tie = &quot;lowest&quot;</code> (the
+default) selects the lowest one, and <code>odc_tie = &quot;all&quot;</code> counts
+every tied candidate, as the percentages of the article do.</p>
+<p>Scenario 1 of the article has two levels of drug A, three of drug B,
+a target DLT rate of 0.30, a target response rate of 0.60 and at most 24
+patients.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>p_true_ab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.10</span>, <span class="fl">0.10</span>, <span class="fl">0.30</span>, <span class="fl">0.30</span>, <span class="fl">0.50</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>p_resp_ab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.10</span>, <span class="fl">0.25</span>, <span class="fl">0.25</span>, <span class="fl">0.60</span>, <span class="fl">0.60</span>, <span class="fl">0.65</span>), <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>oc_etc <span class="ot">&lt;-</span> <span class="fu">sim_boin_etc</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true_ab,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>                       <span class="at">p_resp =</span> p_resp_ab, <span class="at">n_cohort =</span> <span class="dv">8</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>                       <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>oc_etc</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; BOIN-ETC1 operating characteristics</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt;   target DLT rate      : 0.3</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;   target response rate : 0.6</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt;   dose levels          : 2 of drug A, 3 of drug B</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt;   trials               : 2000</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt;   cohorts              : 8 of size 3</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt;   max sample size      : 24</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt;   subtrial end (n_stop): 6</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt;   lambda1/lambda2/eta1 : 0.14 / 0.35 / 0.48</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt;   start of a row       : diagonal</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#&gt;   rule 4               : paper</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="co">#&gt;   utility scores       : 100, 40, 60, 0; ties lowest</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-21"><a href="#cb11-21" tabindex="-1"></a><span class="co">#&gt;                    Item Drug A   B1   B2   B3</span></span>
+<span id="cb11-22"><a href="#cb11-22" tabindex="-1"></a><span class="co">#&gt;       True DLT rate (%)     A1  5.0 10.0 30.0</span></span>
+<span id="cb11-23"><a href="#cb11-23" tabindex="-1"></a><span class="co">#&gt;                             A2 10.0 30.0 50.0</span></span>
+<span id="cb11-24"><a href="#cb11-24" tabindex="-1"></a><span class="co">#&gt;  True response rate (%)     A1 10.0 25.0 60.0</span></span>
+<span id="cb11-25"><a href="#cb11-25" tabindex="-1"></a><span class="co">#&gt;                             A2 25.0 60.0 65.0</span></span>
+<span id="cb11-26"><a href="#cb11-26" tabindex="-1"></a><span class="co">#&gt;        OBD selected (%)     A1  3.4 11.3 31.3</span></span>
+<span id="cb11-27"><a href="#cb11-27" tabindex="-1"></a><span class="co">#&gt;                             A2 13.7 36.4  3.9</span></span>
+<span id="cb11-28"><a href="#cb11-28" tabindex="-1"></a><span class="co">#&gt;        Patients treated     A1  3.2  4.2  4.5</span></span>
+<span id="cb11-29"><a href="#cb11-29" tabindex="-1"></a><span class="co">#&gt;                             A2  4.3  4.9  1.3</span></span>
+<span id="cb11-30"><a href="#cb11-30" tabindex="-1"></a><span class="co">#&gt;       Patients with DLT     A1  0.2  0.4  1.3</span></span>
+<span id="cb11-31"><a href="#cb11-31" tabindex="-1"></a><span class="co">#&gt;                             A2  0.4  1.5  0.6</span></span>
+<span id="cb11-32"><a href="#cb11-32" tabindex="-1"></a><span class="co">#&gt;  Patients with response     A1  0.3  1.0  2.7</span></span>
+<span id="cb11-33"><a href="#cb11-33" tabindex="-1"></a><span class="co">#&gt;                             A2  1.1  3.0  0.8</span></span>
+<span id="cb11-34"><a href="#cb11-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-35"><a href="#cb11-35" tabindex="-1"></a><span class="co">#&gt; No OBD selected                      : 0%</span></span>
+<span id="cb11-36"><a href="#cb11-36" tabindex="-1"></a><span class="co">#&gt; Trials stopped early                 : 0%</span></span>
+<span id="cb11-37"><a href="#cb11-37" tabindex="-1"></a><span class="co">#&gt; Average number of patients           : 22.3</span></span>
+<span id="cb11-38"><a href="#cb11-38" tabindex="-1"></a><span class="co">#&gt; Average number of subtrials          : 2</span></span>
+<span id="cb11-39"><a href="#cb11-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-40"><a href="#cb11-40" tabindex="-1"></a><span class="co">#&gt; True OBD (highest true utility)      : A2B2, A1B3</span></span>
+<span id="cb11-41"><a href="#cb11-41" tabindex="-1"></a><span class="co">#&gt;   Selected as the OBD                : 67.8%</span></span>
+<span id="cb11-42"><a href="#cb11-42" tabindex="-1"></a><span class="co">#&gt;   Patients treated there             : 42.1%</span></span>
+<span id="cb11-43"><a href="#cb11-43" tabindex="-1"></a><span class="co">#&gt; Combinations above the target DLT    : 1 of 6</span></span>
+<span id="cb11-44"><a href="#cb11-44" tabindex="-1"></a><span class="co">#&gt;   Selected as the OBD                : 3.9%</span></span>
+<span id="cb11-45"><a href="#cb11-45" tabindex="-1"></a><span class="co">#&gt;   Patients treated there             : 5.7%</span></span></code></pre></div>
+<p>The true ODCs, the combinations with the highest utility among those
+with a DLT rate at most 0.30, are A2B2, A1B3. The three versions, and
+BOIN-ETC1 with the rules of the code of the authors, compare as follows,
+with tied ODCs counted as in the article:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>etc_versions <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="st">&quot;BOIN-ETC1&quot;</span> <span class="ot">=</span> <span class="fu">list</span>(<span class="at">subtrials =</span> <span class="st">&quot;etc1&quot;</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="st">&quot;BOIN-ETC1, code&quot;</span> <span class="ot">=</span> <span class="fu">list</span>(<span class="at">subtrials =</span> <span class="st">&quot;etc1&quot;</span>, <span class="at">etc1_start =</span> <span class="st">&quot;below&quot;</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>                           <span class="at">rule4 =</span> <span class="st">&quot;authors_code&quot;</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="st">&quot;BOIN-ETC2&quot;</span> <span class="ot">=</span> <span class="fu">list</span>(<span class="at">subtrials =</span> <span class="st">&quot;etc2&quot;</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="st">&quot;BOIN-ETC3&quot;</span> <span class="ot">=</span> <span class="fu">list</span>(<span class="at">subtrials =</span> <span class="st">&quot;etc3&quot;</span>)</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>etc_runs <span class="ot">&lt;-</span> <span class="fu">lapply</span>(etc_versions, <span class="cf">function</span>(v) {</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="fu">do.call</span>(sim_boin_etc,</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>          <span class="fu">c</span>(<span class="fu">list</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">target_resp =</span> <span class="fl">0.60</span>, <span class="at">p_true =</span> p_true_ab,</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>                 <span class="at">p_resp =</span> p_resp_ab, <span class="at">n_cohort =</span> <span class="dv">8</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>                 <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">odc_tie =</span> <span class="st">&quot;all&quot;</span>, <span class="at">seed =</span> <span class="dv">123</span>), v))</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>})</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(etc_runs, <span class="cf">function</span>(o) {</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;ODC selected (%)&quot;</span> <span class="ot">=</span> o<span class="sc">$</span>pct_true_obd_selected,</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>    <span class="st">&quot;Patients at ODC (%)&quot;</span> <span class="ot">=</span> o<span class="sc">$</span>pct_patients_true_obd,</span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a>    <span class="st">&quot;Patients&quot;</span> <span class="ot">=</span> o<span class="sc">$</span>total_n_pts, <span class="st">&quot;Subtrials&quot;</span> <span class="ot">=</span> o<span class="sc">$</span>mean_subtrials)</span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>})), <span class="dv">1</span>)</span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt;                 ODC selected (%) Patients at ODC (%) Patients Subtrials</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt; BOIN-ETC1                   73.4                42.1     22.3         2</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt; BOIN-ETC1, code             75.1                42.7     22.3         2</span></span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; BOIN-ETC2                   73.4                42.1     22.3         2</span></span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt; BOIN-ETC3                   73.4                42.1     22.3         2</span></span></code></pre></div>
+</div>
+<div id="how-the-implementation-is-checked" class="section level2">
+<h2>How the implementation is checked</h2>
+<p>The scripts in <code>inst/reproduce/</code> and
+<code>inst/validation/</code> compare the package with the articles and
+with the packages and the code of the authors, and write the tables of
+judgments in their <code>results/</code> folders, which are summarized
+here. A simulated cell passes when it lies within four standard errors
+of the difference between the two simulations plus the rounding of the
+published value.</p>
+<ul>
+<li><strong>Takeda et al. (2018).</strong> 68 of the 68 entries of the
+boundaries and of the decisions of Table 2 agree exactly. Of the 156
+cells of Table 3, 142 pass; 10 of the 14 others are in scenario 11,
+where the printed response rate of 0.55 at the lowest dose does not fit
+the published results, and ‘boinet’ too selects that dose far more often
+than the article reports.</li>
+<li><strong>Takeda et al. (2020).</strong> Of the 324 cells of Table 2,
+295 pass. The BOIN-ET rows fail in 12 cells, in scenario 11 and in the
+cells that also fail for Table 3 of the 2018 article. Of the 17 cells of
+TITE-BOIN-ET that fail, 8 are in scenario 11 and 6 are early
+terminations, durations and allocations in scenarios 8, 9, 10 and 12,
+which agree better with an exclusion of doses that uses only the
+patients whose outcomes are known; the article does not say which
+patients this rule uses, and the package keeps the rule of ‘boinet’. The
+remaining 3 are not explained. The durations are compared after adding
+the mean interval between arrivals before the first patient.</li>
+<li><strong>Takeda et al. (2025).</strong> 336 of the 336 cells of
+Tables 1 and 2 pass, with and without the suspension rule.</li>
+<li><strong>‘boinet’.</strong> The operating characteristics of
+<code>sim_boin_et()</code> and <code>sim_tite_boin_et()</code> with
+<code>boinet_compatible = TRUE</code> are compared with those of
+<code>boinet::boinet()</code> and <code>boinet::tite.boinet()</code>:
+312 of 312 cells pass for BOIN-ET and 196 of 196 for TITE-BOIN-ET. The
+packages draw their random numbers differently, so they agree in
+distribution, not trial by trial. The tests also compare the boundaries
+with <code>boinet::gridoptim()</code> and the OBD of simulated trials
+with <code>boinet::obd.select()</code> exactly.</li>
+<li><strong>‘bfboinet’.</strong> 85 of the 85 cells comparing
+<code>sim_bf_boin_et()</code> with
+<code>bfboinet::get.oc.backboinet()</code> pass.</li>
+<li><strong>Kakizume et al. (2024).</strong> With
+<code>etc1_start = &quot;below&quot;</code> and
+<code>rule4 = &quot;authors_code&quot;</code> for BOIN-ETC1, 1168 of the 1176
+values of the allocation (the mean numbers of patients at every
+combination of Supplementary Tables S4 and S5, and %nODC and #N of Table
+3 and Supplementary Tables S1 and S6 to S9) pass, and the 8 others are
+misprints that disagree with the other tables of the article. The 996
+values of the selection (%ODC and Supplementary Tables S2 and S3) are
+listed for information, because the code of the authors estimates the
+DLT rates with <code>Iso::biviso()</code>, whose convergence errors
+decide between the combinations that tie for the MTD combination of a
+level of drug A in the exact isotonic regression of the package; 982 of
+them lie within the tolerance.</li>
+<li><strong>The code of the authors.</strong>
+<code>inst/validation/compare-with-BOINETC.R</code> runs the R code of
+the authors. With the random numbers of R after
+<code>set.seed(1234)</code> it gives 1657 of the 1692 published values
+of the allocation and the selection of Scenarios 1 to 5 and 7 to 9 to
+the printed digits, and the 35 others are misprints. On the same trials,
+<code>boin_etc_select_obd()</code> selects other combinations than the
+code in 4.6 percent of the trials on average, because combinations tie
+for the MTD combination of a level of drug A in the exact isotonic
+regression or because the code selects an untreated or excluded
+combination; no trial differs for another reason.</li>
+<li><strong>Separate implementations.</strong> The trials of the four
+engines agree exactly, trial by trial, with implementations written in
+Python, from the R code of ‘boinet’ and ‘bfboinet’ and, for BOIN-ETC,
+from the rules described above, and fed with the same random numbers; so
+does the selection of BOIN-ETC.</li>
+</ul>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Takeda, K., Taguri, M. and Morita, S. (2018). BOIN-ET: Bayesian
+optimal interval design for dose finding based on both efficacy and
+toxicity outcomes. <em>Pharmaceutical Statistics</em>, 17(4),
+383-395.</p>
+<p>Takeda, K., Morita, S. and Taguri, M. (2020). TITE-BOIN-ET:
+Time-to-event Bayesian optimal interval design to accelerate
+dose-finding based on both efficacy and toxicity outcomes.
+<em>Pharmaceutical Statistics</em>, 19(3), 335-349.</p>
+<p>Takeda, K., Zhu, J. and Hirakawa, A. (2025). BF-BOIN-ET: A backfill
+Bayesian optimal interval design using efficacy and toxicity outcomes
+for dose optimization. <em>Pharmaceutical Statistics</em>, 24(2),
+e2470.</p>
+<p>Yamaguchi, Y., Takeda, K. and Maruo, K. (2025). boinet: An R package
+for Bayesian optimal interval design for dose finding based on both
+efficacy and toxicity outcomes. <em>The R Journal</em>, 17(2),
+15-34.</p>
+<p>Yamaguchi, Y., Takeda, K., Yoshida, S. and Maruo, K. (2024). Optimal
+biological dose selection in dose-finding trials with model-assisted
+designs based on efficacy and toxicity: a simulation study. <em>Journal
+of Biopharmaceutical Statistics</em>, 34(3), 379-393.</p>
+<p>Kakizume, T., Takeda, K., Taguri, M. and Morita, S. (2024). BOIN-ETC:
+A Bayesian optimal interval design considering efficacy and toxicity to
+identify the optimal dose combinations. <em>Statistical Methods in
+Medical Research</em>, 33(4), 716-727.</p>
+<p>Lin, R. and Yin, G. (2017). STEIN: A simple toxicity and efficacy
+interval design for seamless phase I/II clinical trials. <em>Statistics
+in Medicine</em>, 36(26), 4106-4120.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

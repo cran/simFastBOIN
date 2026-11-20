@@ -1,9 +1,9 @@
 Package: simFastBOIN
 Type: Package
 Title: Fast Simulation of Bayesian Optimal Interval Designs for Phase I
-        Trials
-Version: 2.1.0
-Date: 2026-10-13
+        and Phase I/II Trials
+Version: 2.2.0
+Date: 2026-11-20
 Authors@R: person(given = "Gosuke",
                   family = "Homma",
                   role = c("aut", "cre"),
@@ -28,14 +28,30 @@ Description: Design and evaluate phase I dose-finding trials that use the
     the suspension rules of Chen and colleagues (2025)
     <doi:10.1158/1078-0432.CCR-24-3669>. Trials of two drugs given together
     are handled by the drug-combination design of Lin and Yin (2017)
-    <doi:10.1177/0962280215594494>.
+    <doi:10.1177/0962280215594494>. The optimal biological dose, which
+    weighs the response against the toxicity, is found with the BOIN-ET design
+    of Takeda and colleagues (2018) <doi:10.1002/pst.1864>, with the estimators
+    and selection rules of the 'boinet' package, its time-to-event version
+    (Takeda and colleagues, 2020) <doi:10.1002/pst.1995> and its backfill
+    version (Takeda and colleagues, 2025) <doi:10.1002/pst.2470>, and with
+    the BOIN12 design of Lin and colleagues (2020) <doi:10.1200/PO.20.00257>,
+    which weighs them by a utility, and its time-to-event version (Zhou and
+    colleagues, 2022) <doi:10.1002/sim.9337>. For two drugs given together,
+    the optimal dose combination is found with the Comb-BOIN12 design of Lu
+    and colleagues (2025) <doi:10.1080/19466315.2024.2370403>, also in its
+    time-to-event version, and the BOIN-ETC design of Kakizume and colleagues
+    (2024) <doi:10.1177/09622802241236936>. The titration of the BOIN design
+    can be limited to the lowest doses, as in the accelerated design of Kojima
+    and colleagues (2024) <doi:10.1007/s43441-024-00692-9>. The operating
+    characteristics of several designs can be tabulated and plotted side by
+    side.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 3.5.0)
 Imports: Iso, Rcpp (>= 1.0.0), stats, utils
 LinkingTo: Rcpp
-Suggests: BOIN, ggplot2 (>= 3.4.0), knitr, rmarkdown, spelling,
-        testthat (>= 3.0.0)
+Suggests: BOIN, bfboinet, boinet, ggplot2 (>= 3.4.0), knitr, mfp,
+        rmarkdown, spelling, testthat (>= 3.0.0)
 Language: en-US
 URL: https://gosukehommaex.github.io/simFastBOIN/,
         https://github.com/gosukehommaEX/simFastBOIN
@@ -44,9 +60,9 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.0.0
 NeedsCompilation: yes
-Packaged: 2026-10-16 08:56:23 UTC; i_lik
+Packaged: 2026-11-20 09:43:17 UTC; i_lik
 Author: Gosuke Homma [aut, cre] (ORCID:
     <https://orcid.org/0000-0002-6854-5627>)
 Maintainer: Gosuke Homma <my.name.is.gosuke@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-10-16 09:20:02 UTC
+Date/Publication: 2026-11-20 14:30:15 UTC

@@ -1,3 +1,363 @@
+# simFastBOIN 2.2.0
+
+This version adds designs that decide from both the DLT and the response and
+select the optimal biological dose (OBD): the BOIN-ET design of Takeda, Taguri
+and Morita (2018) with its time-to-event (TITE-BOIN-ET) and backfill
+(BF-BOIN-ET) versions, the utility-based BOIN12 design of Lin et al. (2020)
+with its time-to-event version TITE-BOIN12 (Zhou et al., 2022), and, for two
+drugs given together, Comb-BOIN12 and TITE-Comb-BOIN12 (Lu et al., 2025) and
+BOIN-ETC (Kakizume et al., 2024). It also adds the accelerated BOIN design of
+Kojima et al. (2024) and functions that tabulate and plot the results of
+different designs side by side. Existing functions only gain arguments whose
+defaults keep their results, so no existing result changes.
+
+## BOIN-ET
+
+* `boin_et_boundary()` finds the boundaries `lambda1`, `lambda2` and `eta1` by
+  the grid search of `boinet::gridoptim()`, and reproduces the values 0.14,
+  0.35 and 0.48 of the article. It has a `print()` method.
+
+* `boin_et_decision_table()` tabulates the decision for every number of DLTs
+  and responses, marking the counts that make a dose inadmissible, and
+  reproduces Table 2 of the article. It has a `print()` method.
+
+* `boin_et_simulate()` simulates BOIN-ET trials in C++ (`src/boinet_core.h`).
+  The rules follow `boinet::boinet()`: the admissibility of every dose is
+  re-derived after each cohort, an inadmissible dose is skipped, and the trial
+  stops once a dose reaches `n_earlystop` patients (by default the maximum
+  sample size). Two rules differ, to keep to the article, which does not allow
+  dose skipping during escalation: a dose excluded by its DLT data also
+  excludes every higher dose, as in Takeda et al. (2025) and the 'bfboinet'
+  package, so that an escalation cannot skip it, and an escalation from the
+  highest dose ends the trial when that dose is excluded (stop reason
+  `"top_dose_excluded"`). `boinet_compatible = TRUE` applies the rules of
+  'boinet' 1.6.0 exactly, in this function and in all the BOIN-ET functions
+  below. The DLT and the response of a patient are linked by a Gaussian
+  copula, as in 'boinet', or by the correlation of the binary outcomes, as in
+  the simulations of the article (`resp_cor_type`). `p_eli` and `p_eli_resp`
+  set the rates of the rules that make a dose inadmissible, so that the rules
+  of the article can be used as well as those of 'boinet'.
+
+* `boin_et_select_obd()` selects the OBD from completed trials with the
+  estimators (`est_method`: observed rates, model-averaged unimodal isotonic
+  regression, or fractional polynomial logistic regression with the 'mfp'
+  package) and selection rules (`obd_method`: the highest response up to the
+  estimated MTD, or a weighted, truncated linear or scoring utility) of
+  `boinet::obd.select()`. The selection runs in C++; the model-based estimates
+  are computed once for every distinct set of final data.
+
+* `sim_boin_et()` and `sim_boin_et_multi()` report the percentage of trials
+  selecting each dose as the OBD and the average numbers of patients, DLTs
+  and responses at each dose, for one or several scenarios, with `print()`
+  methods.
+
+* The C++ engine and the OBD selection agree trial by trial with a separate
+  implementation written in Python, fed with the same random numbers. The
+  tests compare the boundaries with `boinet::gridoptim()` and the OBD of
+  simulated trials with `boinet::obd.select()` exactly.
+  `inst/reproduce/reproduce_Takeda2018.R` reproduces the boundaries, Table 2
+  and Table 3 of the article, and `inst/validation/compare-with-boinet.R`
+  compares the operating characteristics with `boinet::boinet()`, which draws
+  its random numbers differently.
+
+* 'boinet' and 'mfp' are suggested packages, used by the tests, the
+  comparison and `est_method = "fp_logistic"`.
+
+## TITE-BOIN-ET
+
+* `tite_boin_et_simulate()` simulates TITE-BOIN-ET trials (Takeda, Morita and
+  Taguri, 2020) in C++ (`src/tite_boinet_core.h`), following
+  `boinet::tite.boinet()`: patients arrive over time, a pending patient counts
+  by the fraction of the DLT or response window followed, and the decision
+  waits while fewer than half of the patients at the current dose have
+  finished both assessments. `min_completed_share` changes this share; the
+  simulations of the article did not wait (`min_completed_share = 0`). The
+  times to DLT and to response come from Weibull or uniform distributions
+  linked by a Gaussian copula. The dose rules are those of
+  `boin_et_simulate()`.
+
+* `sim_tite_boin_et()` and `sim_tite_boin_et_multi()` select the OBD with
+  `boin_et_select_obd()` and report the operating characteristics and the
+  average trial duration, with the `print()` methods of BOIN-ET.
+
+## BF-BOIN-ET
+
+* `sim_bf_boin_et()` and `sim_bf_boin_et_multi()` simulate the backfill
+  BOIN-ET design (Takeda, Zhu and Hirakawa, 2025) in C++
+  (`src/bf_boinet_core.h`), following `bfboinet::get.oc.backboinet()`: the
+  patients who arrive while a cohort is assessed are backfilled one by one to
+  the dose with the highest utility among the doses with a promising response
+  rate below the current dose, the dose escalation uses the DLT rate with the
+  boundaries of BOIN, a dose with enough patients is excluded for good, and
+  the OBD is the admissible dose up to the estimated MTD with the highest
+  utility. They report the OBD selection, the patients treated and
+  backfilled, the DLTs and responses, and the trial duration, with `print()`
+  methods.
+
+* `suspend` sets the share of the patients at the current dose whose DLT
+  assessment may still be running when the next cohort starts. The default,
+  0, waits until the DLT outcomes of the cohort are known, the BF-BOIN-ET-C
+  design of Takeda et al. (2025), and 0.33 gives their BF-BOIN-ET-A design.
+  `backfill_extension` sets how long backfilling continues after the last
+  cohort has been enrolled, in the unit of `window`; the default, 100, is the
+  value fixed in 'bfboinet'.
+
+* The utility is set by the scores `psi00` (no DLT and no response), `psi11`
+  (both), `psi_resp_no_dlt` and `psi_dlt_no_resp`, which 'bfboinet' calls
+  `ppsi10` and `ppsi01`. The last two names spell out the outcome because the
+  articles index the scores in opposite orders.
+
+## BOIN12
+
+* `boin12_decision_table()` tabulates the desirability of a dose, the
+  posterior probability that its utility exceeds the benchmark under the
+  quasi-binomial model, and the rank-based score of Lin et al. (2020), and
+  reproduces all 166 cells of their Table 3. It has a `print()` method.
+
+* `boin12_simulate()` simulates BOIN12 trials in C++ (`src/boin12_core.h`):
+  the BOIN boundaries rule out an escalation from a toxic dose, the next
+  cohort goes to the most desirable admissible dose among the current dose and
+  its neighbors, ties to the higher dose, and the dose exploration rule
+  escalates after 9 patients when the dose above is untried. A dose made
+  inadmissible by its DLT data also makes every higher dose inadmissible, and
+  the trial stops when no dose is admissible. `n_earlystop` (off by default)
+  stops a trial when the current dose has that many patients and the next
+  cohort would stay. The engine agrees trial by trial with a separate Python
+  implementation fed with the same random numbers.
+
+* Three arguments of `boin12_simulate()`, `sim_boin12()` and
+  `sim_boin12_multi()` select the rules of the simulations of Lin et al.
+  (2020) where they differ from the BOIN12 software. `tie_break = "random"`
+  breaks ties of desirability at random instead of choosing the higher dose
+  (`"higher"`, the default). `no_candidate = "stop"` ends the trial without an
+  OBD, with the stopping reason `"no_admissible_candidate"`, when no dose
+  allowed for the next cohort is admissible, instead of going to the nearest
+  admissible dose (`"nearest"`, the default). `explore_from = "admissible"`
+  applies the dose exploration rule only at an admissible dose instead of at
+  any dose (`"any"`, the default). The last two rules are inferred from the
+  published results, which `inst/reproduce/reproduce_Lin2020.R` compares with
+  the three arguments set.
+
+* `boin12_select_obd()` selects the OBD as the admissible dose up to the MTD,
+  estimated by isotonic regression, with the highest estimated utility:
+  the posterior mean (`est_method = "posterior_mean"`, the default), the
+  observed mean or the desirability.
+
+* `sim_boin12()` and `sim_boin12_multi()` report the OBD selection and the
+  patients, DLTs and responses at each dose, with `print()` methods.
+
+* `inst/reproduce/reproduce_Lin2020.R` compares the table, the boundaries,
+  the example of the Supplement of Lin et al. (2020) and the BOIN12
+  desirabilities of Table S.3 of Zhou et al. (2022), sets 10,000 simulated
+  trials of each of the 16 scenarios beside the BOIN12 results of Figure 3
+  of Lin et al. and Figures S3 and S4 of their Supplement, and
+  `inst/validation/compare-with-escalation.R` compares the operating
+  characteristics with `escalation::get_boin12()`.
+
+## TITE-BOIN12
+
+* `tite_boin12_simulate()` simulates TITE-BOIN12 trials (Zhou et al., 2022)
+  in C++ (`src/tite_boin12_core.h`) with the approximated likelihood: patients
+  arrive over time, the DLT and the response are assessed over their windows,
+  and the decision waits while fewer than half of the patients at the current
+  dose have finished both assessments (`min_completed_share`). A pending
+  outcome is replaced by its conditional expectation given the time followed,
+  as in Equation (11) of the article (`pending_estimate = "conditional"`, the
+  default), or by the estimated probability itself (`"marginal"`), which
+  reproduces the desirabilities of Table S.3 of the Supplement. The
+  admissibility of a dose uses the same approximated likelihood, so that a
+  response that is merely late does not exclude a dose. After the last cohort,
+  or when `n_earlystop` is reached, the trial waits for every outcome and the
+  OBD is selected from the complete data. With `min_completed_share = 1` and
+  fixed arrivals the trials are exactly those of `boin12_simulate()`, also
+  with the arguments `tie_break`, `no_candidate` and `explore_from` of BOIN12,
+  which `tite_boin12_simulate()`, `sim_tite_boin12()` and
+  `sim_tite_boin12_multi()` share.
+
+* `sim_tite_boin12()` and `sim_tite_boin12_multi()` report the OBD selection,
+  the patients, DLTs and responses at each dose and the average trial
+  duration, with the `print()` methods of BOIN12.
+
+* The engine agrees trial by trial with a separate Python implementation fed
+  with the same random numbers. `inst/reproduce/reproduce_Zhou2022.R` compares
+  the desirabilities of Table S.3 of the Supplement and the operating
+  characteristics of BOIN12 and TITE-BOIN12 in Figure 3 of the article.
+
+## Comb-BOIN12
+
+* `comb_boin12_simulate()` simulates trials of the Comb-BOIN12 design of Lu,
+  Zhang, Yuan and Lin (2025) for two drugs given together in C++
+  (`src/comb_boin12_core.h`), with the utility, the desirability and the
+  admissibility of BOIN12 at every combination. The utility `pE - wT * pT` of
+  the article is `psi00 = 100 * wT / (1 + wT)` and `psi11 = 100 / (1 + wT)`,
+  and its benchmark weight `w_u` is `benchmark_weight`. A combination made
+  inadmissible by its DLT data also makes every combination with at least
+  the same levels of both drugs inadmissible; `extrasafe` and `offset` lower
+  the cutoff at the lowest combination, as the article does with 0.85. The
+  arguments `tie_break` and `no_candidate` of BOIN12 apply along both drugs:
+  `"higher"` keeps the tied combinations with the highest sum of the levels
+  and draws one of them when several remain. There is no exploration rule;
+  with one row or one column the trials are those of `boin12_simulate()`
+  without it.
+
+* `comb_boin12_select_obd()` selects the OBD combination: the DLT rates are
+  made monotone by bivariate isotonic regression, computed in C++ to a
+  tolerance of `1e-13`, the MTD combination bounds the candidates, and the
+  admissible candidate with the highest estimated utility is selected.
+  Distances to the target within `1e-8` and utilities within `1e-6` count as
+  ties, so that combinations of one block of the isotonic regression, which
+  tie exactly, are ordered by the tie rule and not by the rounding of an
+  iterative algorithm. The response probabilities are the
+  posterior means of the quadratic logistic model of the article with Cauchy
+  priors (`est_method = "logistic"`, the default), computed by adaptive
+  importance sampling with Halton points so that no random number is used, or
+  the observed rates. `obd_bound = "rectangle"` (the default) takes the
+  candidates up to the levels of the MTD combination, as the article states;
+  `obd_bound = "contour"` bounds each level of drug B by its own MTD along
+  drug A, the rule that reproduces the published selection percentages.
+
+* `tite_comb_boin12_simulate()`, `sim_tite_comb_boin12()` and
+  `sim_tite_comb_boin12_multi()` simulate the TITE-Comb-BOIN12 design of the
+  same article, in which the DLT and the response may be observed late: the
+  rules of Comb-BOIN12 at the decision times and with the interim estimates,
+  admissibility and quasi-events of TITE-BOIN12
+  (`src/tite_comb_boin12_core.h`), and the trial durations.
+  `pending_use = "utility"` counts the pending outcomes only in the utility,
+  as Sections 2.2 and 3.1 of the article state the rules, the decision and
+  the admissibility using the observed outcomes. With `accrual = "fixed"` and
+  `min_completed_share = 1` the trials are those of `comb_boin12_simulate()`
+  with the same seed, and with one row of combinations those of
+  `tite_boin12_simulate()` without exploration.
+
+* `sim_comb_boin12()` and `sim_comb_boin12_multi()` report the selection,
+  the patients, DLTs and responses at every combination and the selection of
+  and the patients at the true OBD combinations and at the combinations above
+  the DLT limit, with `print()` methods. `oc_results()` and `oc_compare()`
+  accept their results.
+
+* The engines and the selection agree trial by trial with a separate Python
+  implementation fed with the same random numbers, and the logistic estimates
+  agree with long Markov chain Monte Carlo runs within 0.01. When
+  `psi00 + psi11` is 100, combinations with the same numbers of patients,
+  DLTs and responses tie exactly, whatever the rounding of the two scores;
+  BOIN12 and TITE-BOIN12 now compute their quasi-events in the same way (no
+  change with whole numbers `psi00` and `psi11`, such as the defaults).
+
+* The documentation of `comb_boin_select_mtd()` now states the effect of the
+  small amount added to the isotonic estimates correctly: among equal
+  estimates it favors the higher combination below the target and the lower
+  one above it, as `BOIN::select.mtd.comb()` does. The selection itself is
+  unchanged.
+
+## BOIN-ETC
+
+* `boin_etc_simulate()` simulates trials of the BOIN-ETC design of Kakizume,
+  Takeda, Taguri and Morita (2024) for two drugs given together in C++
+  (`src/boin_etc_core.h`): the dose matrix is divided into subtrials along
+  which the DLT probability increases, and BOIN-ET (with the boundaries of
+  `boin_et_boundary()`) is run in each of them until the next combination
+  has `n_earlystop` patients. `subtrials = "etc1"`, `"etc2"` or `"etc3"`
+  are BOIN-ETC1, 2 and 3 of the figures, tables and code of the article (its
+  Section 2.2 describes BOIN-ETC2 and BOIN-ETC3 the other way round). A
+  combination excluded by its DLT data also excludes the higher combinations
+  of its subtrial, the subtrial ends when its lowest combination is
+  excluded, and the trial ends when that combination is A1B1.
+  `etc1_start` chooses the starting combination of a row of BOIN-ETC1, one
+  level of drug B below the previous candidate (`"diagonal"`, the text and
+  figures of the article, the default) or at the same level (`"below"`, the
+  code of the authors), and `rule4 = "authors_code"` applies the choice among
+  the neighboring combinations of the code of the authors, which moves one
+  combination down when the combination below the current one is untreated.
+  Only `etc1_start = "below"` with `rule4 = "authors_code"` reproduces the
+  published allocation of BOIN-ETC1.
+
+* `boin_etc_select_obd()` selects the optimal dose combination: the DLT
+  rates are made monotone by unweighted bivariate isotonic regression,
+  computed in C++ to a tolerance of `1e-13`, the MTD combination of every
+  row (the highest of the tied ones, within `1e-8`) bounds the candidates of
+  that row, and the treated, not excluded candidate with the highest
+  posterior mean of the utility is selected. `odc_tie = "all"` counts every
+  tied candidate, the definition of the percentages of the article.
+
+* `sim_boin_etc()` and `sim_boin_etc_multi()` report the selection, the
+  patients, DLTs and responses at every combination and the selection of and
+  the patients at the true optimal combinations and at the combinations above
+  the target, with `print()` methods. `oc_results()` and `oc_compare()`
+  accept their results.
+
+* The engine and the selection agree trial by trial with a separate Python
+  implementation fed with the same random numbers.
+  `inst/reproduce/reproduce_Kakizume2024.R` compares the allocation and the
+  selection with Table 3 and Supplementary Tables S1 to S9 of the article,
+  and `inst/validation/compare-with-BOINETC.R` runs the code of the authors
+  in R. With the random numbers of R after `set.seed(1234)`, the code gives
+  the published allocation and selection of 48 of the 60 settings to the
+  printed digits, but for values that appear to be misprints. On the same
+  trials, `boin_etc_select_obd()` selects other combinations only when
+  combinations tie for the MTD combination of a row in the exact isotonic
+  regression, of which the code keeps those that the convergence errors of
+  `Iso::biviso()` leave closest to the target, or when the code selects an
+  untreated or excluded combination.
+
+## Accelerated BOIN
+
+* `boin_simulate()`, `sim_boin()` and `sim_boin_multi()` gain the argument
+  `titration_doses`, which ends the titration at a given dose: when no DLT is
+  seen up to it, full cohorts start at the next dose. With
+  `n_earlystop = 6` this is the accelerated BOIN design of Kojima et al.
+  (2024), and the warning on a small `n_earlystop` is then not given. The
+  default, `NULL`, keeps the titration of the BOIN package, and the results
+  of earlier versions do not change. `inst/reproduce/reproduce_Kojima2024.R`
+  compares Tables 1 and 2 of the article.
+
+## Tables and figures
+
+* `oc_scenarios()` tabulates scenarios of DLT and response probabilities,
+  for a single agent or a drug combination, with the true utility of every
+  dose and the true MTDs and OBDs. The utility takes the correlation of the
+  DLT and the response as the simulation functions do; the true OBDs can
+  also be given directly when an article defines them otherwise.
+
+* `oc_results()` collects the results of any of the simulation functions,
+  of their `_multi` versions and of `oc_3p3()` into one long data frame, and
+  `oc_compare()` judges them against the true doses of `oc_scenarios()`:
+  selection of the true MTD or OBD, patients treated there, selection of and
+  patients at overdoses, trials without a selection, sample size and
+  duration. All three have `print()` and `plot()` methods.
+
+## Checks of the time-to-event and backfill designs
+
+* `inst/reproduce/reproduce_Takeda2020.R` sets the simulations beside Table 2
+  of Takeda et al. (2020) (TITE-BOIN-ET and BOIN-ET), and
+  `inst/reproduce/reproduce_Takeda2025.R` beside Tables 1 and 2 of Takeda et
+  al. (2025) (BF-BOIN-ET with and without the suspension rule).
+
+* The C++ engines of TITE-BOIN-ET and BF-BOIN-ET agree trial by trial with
+  separate implementations written in Python from the R code of 'boinet' and
+  'bfboinet', fed with the same random numbers.
+  `inst/validation/compare-with-boinet.R` now also compares
+  `sim_tite_boin_et()` with `boinet::tite.boinet()`, and
+  `inst/validation/compare-with-bfboinet.R` compares `sim_bf_boin_et()` with
+  `bfboinet::get.oc.backboinet()`.
+
+## Documentation
+
+* The new vignette `vignette("simFastBOIN-boin-et")` describes BOIN-ET,
+  TITE-BOIN-ET, BF-BOIN-ET and BOIN-ETC, the selection of the OBD and the dose
+  moves that differ from 'boinet', and summarizes the reproductions and
+  comparisons from the tables of judgments that the scripts write.
+
+* The new vignette `vignette("simFastBOIN-boin12")` describes BOIN12,
+  TITE-BOIN12, Comb-BOIN12 and TITE-Comb-BOIN12: the desirability score
+  table, the rules of the simulations of the articles that the defaults do
+  not follow, a comparison of BOIN, BOIN-ET and BOIN12 on the same scenarios
+  with `oc_compare()`, and the reproductions and comparisons.
+
+* `vignette("simFastBOIN-introduction")` describes the accelerated BOIN design
+  and the functions `oc_scenarios()`, `oc_results()` and `oc_compare()`, and
+  `vignette("simFastBOIN-combination")` points to the designs that select an
+  optimal dose combination.
+
 # simFastBOIN 2.1.0
 
 This version adds the time-to-event BOIN (TITE-BOIN) design, the BF-BOIN and

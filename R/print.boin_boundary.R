@@ -1,28 +1,28 @@
-#' Print BOIN Decision Boundaries
-#'
-#' @description
-#'   Display the interval boundaries and the integer decision boundaries produced
-#'   by \code{\link{boin_boundary}}.
-#'
-#' @param x
-#'   An object of class \code{boin_boundary}.
-#'
-#' @param cohort_size
-#'   Integer scalar or \code{NULL}. When supplied, only the sample sizes that are
-#'   multiples of \code{cohort_size} are shown, which is how the boundaries are
-#'   consulted during a trial with equally sized cohorts.
-#'
-#' @param ...
-#'   Further arguments, currently ignored.
-#'
-#' @return
-#'   The object \code{x}, invisibly.
-#'
-#' @examples
-#' bd <- boin_boundary(target = 0.30, max_n = 18, extrasafe = TRUE)
-#' print(bd, cohort_size = 3)
-#'
-#' @export
+#' Print BOIN Decision Boundaries
+#'
+#' @description
+#'   Display the interval boundaries and the integer decision boundaries produced
+#'   by \code{\link{boin_boundary}}.
+#'
+#' @param x
+#'   An object of class \code{boin_boundary}.
+#'
+#' @param cohort_size
+#'   Integer scalar or \code{NULL}. When supplied, only the sample sizes that are
+#'   multiples of \code{cohort_size} are shown, which is how the boundaries are
+#'   consulted during a trial with equally sized cohorts.
+#'
+#' @param ...
+#'   Further arguments, currently ignored.
+#'
+#' @return
+#'   The object \code{x}, invisibly.
+#'
+#' @examples
+#' bd <- boin_boundary(target = 0.30, max_n = 18, extrasafe = TRUE)
+#' print(bd, cohort_size = 3)
+#'
+#' @export
 print.boin_boundary <- function(x, cohort_size = NULL, ...) {
 
   # Validate before printing anything, so that a rejected argument does not

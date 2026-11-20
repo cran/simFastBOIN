@@ -372,8 +372,9 @@ a few details to the article: a candidate’s posterior probability is
 increased by 0.0005 for every patient already treated there, so that
 ties go to the better informed combination; the trial can stop at
 <code>n_earlystop</code>; and the MTD is selected from the estimates
-<code>(y + 0.05) / (n + 0.1)</code>, with ties broken in favor of lower
-combinations.</p>
+<code>(y + 0.05) / (n + 0.1)</code> plus <code>1e-5</code> times the sum
+of the two levels, which among equal estimates favors the higher
+combination below the target and the lower one above it.</p>
 </div>
 <div id="an-example" class="section level2">
 <h2>An example</h2>
@@ -683,11 +684,30 @@ comparison over a wider grid.</p>
 <p>The waterfall design of Zhang and Yuan (2016), which searches for the
 whole MTD contour rather than a single MTD, is not provided.</p>
 </div>
+<div id="optimal-dose-combinations" class="section level2">
+<h2>Optimal dose combinations</h2>
+<p>Two designs of the package look for an optimal dose combination,
+which weighs the response against the toxicity, rather than an MTD
+combination: Comb-BOIN12 (Lu et al., 2025),
+<code>sim_comb_boin12()</code>, with its time-to-event version,
+described in <code>vignette(&quot;simFastBOIN-boin12&quot;)</code>, and BOIN-ETC
+(Kakizume et al., 2024), <code>sim_boin_etc()</code>, which runs BOIN-ET
+in subtrials of the dose matrix, described in
+<code>vignette(&quot;simFastBOIN-boin-et&quot;)</code>.</p>
+</div>
 <div id="references" class="section level2">
 <h2>References</h2>
+<p>Kakizume, T., Takeda, K., Taguri, M. and Morita, S. (2024). BOIN-ETC:
+A Bayesian optimal interval design considering efficacy and toxicity to
+identify the optimal dose combinations. <em>Statistical Methods in
+Medical Research</em>, 33(4), 716-727.</p>
 <p>Lin, R. and Yin, G. (2017). Bayesian Optimal Interval Design for Dose
 Finding in Drug-Combination Trials. <em>Statistical Methods in Medical
 Research</em>, 26(5), 2155-2167.</p>
+<p>Lu, M., Zhang, J., Yuan, Y. and Lin, R. (2025). Comb-BOIN12: A
+utility-based Bayesian optimal interval design for dose optimization in
+cancer drug-combination trials. <em>Statistics in Biopharmaceutical
+Research</em>, 17(2), 266-276.</p>
 <p>Yan, F., Zhang, L., Zhou, Y., Pan, H., Liu, S. and Yuan, Y. (2020).
 BOIN: An R Package for Designing Single-Agent and Drug-Combination
 Dose-Finding Trials Using Bayesian Optimal Interval Designs. <em>Journal

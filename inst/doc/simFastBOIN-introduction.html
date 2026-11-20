@@ -360,7 +360,14 @@ vignette of its own, <code>vignette(&quot;simFastBOIN-tite&quot;)</code>, and so
 do the designs that backfill patients to lower doses while the
 escalation waits, <code>vignette(&quot;simFastBOIN-backfill&quot;)</code>, and the
 design for trials of two drugs given together,
-<code>vignette(&quot;simFastBOIN-combination&quot;)</code>.</p>
+<code>vignette(&quot;simFastBOIN-combination&quot;)</code>. The designs that look
+for the optimal biological dose, which weighs the response against the
+toxicity, are described in <code>vignette(&quot;simFastBOIN-boin-et&quot;)</code>
+(BOIN-ET, its time-to-event and backfill versions and BOIN-ETC for two
+drugs) and <code>vignette(&quot;simFastBOIN-boin12&quot;)</code> (BOIN12,
+TITE-BOIN12, Comb-BOIN12 and TITE-Comb-BOIN12). The functions of the
+section “Tables and figures” below set the results of any of these
+designs side by side.</p>
 </div>
 <div id="decision-boundaries" class="section level2">
 <h2>Decision boundaries</h2>
@@ -519,7 +526,7 @@ scenarios and collects the results into one table.</p>
 </div>
 <div id="design-options" class="section level2">
 <h2>Design options</h2>
-<p>Five options change how the design behaves.</p>
+<p>Six options change how the design behaves.</p>
 <p><code>titration = TRUE</code> treats one patient per dose until the
 first toxicity, which moves through safe doses quickly.</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>safe_curve <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span>, <span class="fl">0.12</span>, <span class="fl">0.30</span>)</span>
@@ -533,21 +540,45 @@ first toxicity, which moves through safe doses quickly.</p>
 <span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;            DL1   DL2   DL3   DL4    DL5</span></span>
 <span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; plain    3.099 3.285 3.888 8.136 14.976</span></span>
 <span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; titrated 1.063 1.164 1.736 7.516 15.997</span></span></code></pre></div>
+<p><code>titration_doses</code> ends the titration at a given dose: when
+no DLT is seen up to it, full cohorts start at the next dose. With
+<code>titration_doses = 2</code> and <code>n_earlystop = 6</code>, which
+stops the trial once six patients are at the current dose and the design
+would stay, this is the accelerated BOIN design of Kojima, Wende and
+Zhao (2024).</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>standard <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> safe_curve, <span class="at">n_cohort =</span> <span class="dv">8</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                     <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>accelerated <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> safe_curve, <span class="at">n_cohort =</span> <span class="dv">8</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>                        <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">titration =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>                        <span class="at">titration_doses =</span> <span class="dv">2</span>, <span class="at">n_earlystop =</span> <span class="dv">6</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">standard =</span> <span class="fu">c</span>(standard<span class="sc">$</span>sel_percent,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>                         <span class="at">patients =</span> standard<span class="sc">$</span>total_n_pts),</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>            <span class="at">accelerated =</span> <span class="fu">c</span>(accelerated<span class="sc">$</span>sel_percent,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>                            <span class="at">patients =</span> accelerated<span class="sc">$</span>total_n_pts)), <span class="dv">1</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;             DL1 DL2 DL3  DL4  DL5 patients</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; standard    0.0 0.0 1.5 27.3 71.2     24.0</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; accelerated 0.1 0.2 2.5 23.4 73.8     16.4</span></span></code></pre></div>
+<p>With at most 24 patients, the accelerated design treats 16.4 patients
+on average against 24 for the standard design.
+<code>inst/reproduce/reproduce_Kojima2024.R</code> compares it with
+Tables 1 and 2 of the article: 83 of the 84 values of the accelerated
+design lie within four standard errors of the published ones.</p>
 <p><code>extrasafe = TRUE</code> adds a stopping rule at the lowest dose
 that is easier to trigger than elimination, and
 <code>bound_mtd = TRUE</code> refuses to select a dose whose estimated
 toxicity exceeds the de-escalation boundary.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>toxic_curve <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">0.45</span>, <span class="fl">0.55</span>, <span class="fl">0.65</span>, <span class="fl">0.75</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">c</span>(</span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">plain =</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> toxic_curve, <span class="at">n_cohort =</span> <span class="dv">12</span>,</span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>                   <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">2</span>)<span class="sc">$</span>percent_no_mtd,</span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="at">extrasafe =</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> toxic_curve, <span class="at">n_cohort =</span> <span class="dv">12</span>,</span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>                       <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">extrasafe =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>                       <span class="at">seed =</span> <span class="dv">2</span>)<span class="sc">$</span>percent_no_mtd</span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>)</span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;     plain extrasafe </span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;      24.5      43.3</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>toxic_curve <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.35</span>, <span class="fl">0.45</span>, <span class="fl">0.55</span>, <span class="fl">0.65</span>, <span class="fl">0.75</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">c</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">plain =</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> toxic_curve, <span class="at">n_cohort =</span> <span class="dv">12</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>                   <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">2</span>)<span class="sc">$</span>percent_no_mtd,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">extrasafe =</span> <span class="fu">sim_boin</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> toxic_curve, <span class="at">n_cohort =</span> <span class="dv">12</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>                       <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">extrasafe =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>                       <span class="at">seed =</span> <span class="dv">2</span>)<span class="sc">$</span>percent_no_mtd</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;     plain extrasafe </span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt;      24.5      43.3</span></span></code></pre></div>
 <p><code>n_earlystop</code> stops a trial once the current dose has
 accrued this many patients and the design would stay there, which is
 taken as a sign that the algorithm has settled. It defaults to 18. Note
@@ -559,65 +590,65 @@ dose, where the 3+3 design would stay.
 <code>stay_on_1_of_3 = TRUE</code> aligns the design with that practice
 by raising the de-escalation boundary at three patients, which changes
 one cell of the table and nothing else.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">default =</span> <span class="fu">boin_decision_table</span>(<span class="fl">0.25</span>, <span class="dv">9</span>)[<span class="st">&quot;1&quot;</span>, <span class="st">&quot;3&quot;</span>],</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">modified =</span> <span class="fu">boin_decision_table</span>(<span class="fl">0.25</span>, <span class="dv">9</span>, <span class="at">stay_on_1_of_3 =</span> <span class="cn">TRUE</span>)[<span class="st">&quot;1&quot;</span>, <span class="st">&quot;3&quot;</span>])</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;  default modified </span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;      &quot;D&quot;      &quot;S&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">default =</span> <span class="fu">boin_decision_table</span>(<span class="fl">0.25</span>, <span class="dv">9</span>)[<span class="st">&quot;1&quot;</span>, <span class="st">&quot;3&quot;</span>],</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">modified =</span> <span class="fu">boin_decision_table</span>(<span class="fl">0.25</span>, <span class="dv">9</span>, <span class="at">stay_on_1_of_3 =</span> <span class="cn">TRUE</span>)[<span class="st">&quot;1&quot;</span>, <span class="st">&quot;3&quot;</span>])</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;  default modified </span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;      &quot;D&quot;      &quot;S&quot;</span></span></code></pre></div>
 </div>
 <div id="working-with-the-trial-data" class="section level2">
 <h2>Working with the trial data</h2>
 <p><code>boin_simulate()</code> returns the raw counts, which is useful
 when a summary other than the built-in one is needed.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>trials <span class="ot">&lt;-</span> <span class="fu">boin_simulate</span>(</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>,</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">10</span>,</span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>,</span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>)</span>
-<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a></span>
-<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>trials</span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; Simulated BOIN trials</span></span>
-<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt;   trials          : 1000</span></span>
-<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt;   doses           : 5</span></span>
-<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.3</span></span>
-<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt;   cohorts         : 10 of size 3</span></span>
-<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt;   max sample size : 30</span></span>
-<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a><span class="co">#&gt; Average per trial:</span></span>
-<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a><span class="co">#&gt;                   DL1  DL2   DL3  DL4  DL5</span></span>
-<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co">#&gt; Patients treated 4.17 8.90 10.78 4.49 0.77</span></span>
-<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a><span class="co">#&gt; DLTs observed    0.22 1.37  3.21 2.05 0.46</span></span>
-<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a><span class="co">#&gt; Stopping reason (%):</span></span>
-<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a><span class="co">#&gt; lowest_dose_eliminated        max_sample_size            n_earlystop </span></span>
-<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt;                    0.1                   79.3                   20.6</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>trials <span class="ot">&lt;-</span> <span class="fu">boin_simulate</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">10</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">123</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>trials</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; Simulated BOIN trials</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;   trials          : 1000</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;   doses           : 5</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.3</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;   cohorts         : 10 of size 3</span></span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a><span class="co">#&gt;   max sample size : 30</span></span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a><span class="co">#&gt; Average per trial:</span></span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a><span class="co">#&gt;                   DL1  DL2   DL3  DL4  DL5</span></span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a><span class="co">#&gt; Patients treated 4.17 8.90 10.78 4.49 0.77</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a><span class="co">#&gt; DLTs observed    0.22 1.37  3.21 2.05 0.46</span></span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a><span class="co">#&gt; Stopping reason (%):</span></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; lowest_dose_eliminated        max_sample_size            n_earlystop </span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt;                    0.1                   79.3                   20.6</span></span></code></pre></div>
 <p>The MTD selection rule can then be applied separately, which makes it
 possible to compare selection rules on one set of simulated trials.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>free <span class="ot">&lt;-</span> <span class="fu">boin_select_mtd</span>(trials<span class="sc">$</span>n_pts, trials<span class="sc">$</span>n_tox, <span class="at">target =</span> <span class="fl">0.30</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>bounded <span class="ot">&lt;-</span> <span class="fu">boin_select_mtd</span>(trials<span class="sc">$</span>n_pts, trials<span class="sc">$</span>n_tox, <span class="at">target =</span> <span class="fl">0.30</span>,</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>                           <span class="at">bound_mtd =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="fu">table</span>(free<span class="sc">$</span>mtd, bounded<span class="sc">$</span>mtd, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt;       </span></span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt;          1   2   3   4   5 &lt;NA&gt;</span></span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt;   1     12   0   0   0   0    0</span></span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;   2      4 242   0   0   0    0</span></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;   3      0  92 449   0   0    0</span></span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;   4      0   0  60 125   0    0</span></span>
-<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;   5      0   0   0   7   8    0</span></span>
-<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;   &lt;NA&gt;   0   0   0   0   0    1</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>free <span class="ot">&lt;-</span> <span class="fu">boin_select_mtd</span>(trials<span class="sc">$</span>n_pts, trials<span class="sc">$</span>n_tox, <span class="at">target =</span> <span class="fl">0.30</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>bounded <span class="ot">&lt;-</span> <span class="fu">boin_select_mtd</span>(trials<span class="sc">$</span>n_pts, trials<span class="sc">$</span>n_tox, <span class="at">target =</span> <span class="fl">0.30</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>                           <span class="at">bound_mtd =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="fu">table</span>(free<span class="sc">$</span>mtd, bounded<span class="sc">$</span>mtd, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt;       </span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt;          1   2   3   4   5 &lt;NA&gt;</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt;   1     12   0   0   0   0    0</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt;   2      4 242   0   0   0    0</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt;   3      0  92 449   0   0    0</span></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a><span class="co">#&gt;   4      0   0  60 125   0    0</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co">#&gt;   5      0   0   0   7   8    0</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a><span class="co">#&gt;   &lt;NA&gt;   0   0   0   0   0    1</span></span></code></pre></div>
 <p>The estimated dose-toxicity curve behind those decisions is available
 on its own.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">boin_isotonic</span>(trials<span class="sc">$</span>n_pts[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ], trials<span class="sc">$</span>n_tox[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ]), <span class="dv">3</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt;        DL1   DL2   DL3   DL4   DL5</span></span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; [1,] 0.016 0.017 0.017 0.334    NA</span></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; [2,] 0.016 0.224 0.664    NA    NA</span></span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; [3,] 0.016 0.172 0.225 0.500    NA</span></span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; [4,] 0.016 0.172 0.172 0.172 0.445</span></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; [5,] 0.016 0.058 0.664    NA    NA</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">boin_isotonic</span>(trials<span class="sc">$</span>n_pts[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ], trials<span class="sc">$</span>n_tox[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, ]), <span class="dv">3</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt;        DL1   DL2   DL3   DL4   DL5</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; [1,] 0.016 0.017 0.017 0.334    NA</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; [2,] 0.016 0.224 0.664    NA    NA</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; [3,] 0.016 0.172 0.225 0.500    NA</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; [4,] 0.016 0.172 0.172 0.172 0.445</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; [5,] 0.016 0.058 0.664    NA    NA</span></span></code></pre></div>
 </div>
 <div id="comparing-with-the-33-design" class="section level2">
 <h2>Comparing with the 3+3 design</h2>
@@ -625,36 +656,36 @@ on its own.</p>
 traditional 3+3 design. The probability of every path the design can
 take is evaluated in closed form, so the result carries no Monte Carlo
 error and takes no seed.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">oc_3p3</span>(<span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>))</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#&gt; 3+3 operating characteristics</span></span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt;   MTD rule        : previous (dose below the toxic one)</span></span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;   obtained by     : exact enumeration</span></span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt;   start dose      : DL1</span></span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   max sample size : 30 (six per dose)</span></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt;                    DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)  5.0 15.0 25.0 45.0 60.0               </span></span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; MTD selected (%)  18.1 31.7 36.4 10.2  0.9            2.7</span></span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; Patients treated   3.4  3.9  3.4  2.0  0.4           13.1</span></span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; Patients with DLT  0.2  0.6  0.8  0.9  0.3            2.8</span></span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; Doses above a true DLT rate of 0.3333: DL4, DL5</span></span>
-<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt;   Patients treated there              : 18.6%</span></span>
-<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="co">#&gt;   Trials treating any patient there   : 47.5%</span></span>
-<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt;   Trials selecting an MTD there       : 11.1%</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">oc_3p3</span>(<span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt; 3+3 operating characteristics</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt;   MTD rule        : previous (dose below the toxic one)</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt;   obtained by     : exact enumeration</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt;   start dose      : DL1</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt;   max sample size : 30 (six per dose)</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt;                    DL1  DL2  DL3  DL4  DL5 Total / No MTD</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="co">#&gt; True DLT rate (%)  5.0 15.0 25.0 45.0 60.0               </span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="co">#&gt; MTD selected (%)  18.1 31.7 36.4 10.2  0.9            2.7</span></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; Patients treated   3.4  3.9  3.4  2.0  0.4           13.1</span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt; Patients with DLT  0.2  0.6  0.8  0.9  0.3            2.8</span></span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a><span class="co">#&gt; Doses above a true DLT rate of 0.3333: DL4, DL5</span></span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a><span class="co">#&gt;   Patients treated there              : 18.6%</span></span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a><span class="co">#&gt;   Trials treating any patient there   : 47.5%</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a><span class="co">#&gt;   Trials selecting an MTD there       : 11.1%</span></span></code></pre></div>
 <p>Two definitions of the MTD are in common use and
 <code>mtd_rule</code> chooses between them. The default,
 <code>&quot;previous&quot;</code>, names the dose below the one declared too
 toxic. The other takes the MTD to be the highest dose at which at most
 one of six patients had a DLT, expanding a dose that has only three
 patients before assessing it.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>expanded <span class="ot">&lt;-</span> <span class="fu">oc_3p3</span>(<span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>                   <span class="at">mtd_rule =</span> <span class="st">&quot;expand&quot;</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="fu">round</span>(expanded<span class="sc">$</span>sel_percent, <span class="dv">1</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; [1] 19.7 34.4 35.3  7.5  0.5</span></span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="fu">round</span>(expanded<span class="sc">$</span>total_n_pts, <span class="dv">2</span>)</span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; [1] 15.52</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>expanded <span class="ot">&lt;-</span> <span class="fu">oc_3p3</span>(<span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>                   <span class="at">mtd_rule =</span> <span class="st">&quot;expand&quot;</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="fu">round</span>(expanded<span class="sc">$</span>sel_percent, <span class="dv">1</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; [1] 19.7 34.4 35.3  7.5  0.5</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="fu">round</span>(expanded<span class="sc">$</span>total_n_pts, <span class="dv">2</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; [1] 15.52</span></span></code></pre></div>
 <p>The components of the result carry the same names as those of
 <code>sim_boin()</code>, so the same code can tabulate either design.
 <code>sim_3p3()</code> simulates the same design and exists to confirm
@@ -662,27 +693,92 @@ the closed form rather than to obtain the numbers.</p>
 <p><code>decision_table_3p3()</code> shows the rule itself. With
 <code>mtd_rule = &quot;expand&quot;</code> it also lists the search for the MTD
 that follows escalation.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">decision_table_3p3</span>(<span class="at">mtd_rule =</span> <span class="st">&quot;expand&quot;</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt; 3+3 decision table, MTD rule: expand (the highest dose with at most 1 DLT in 6)</span></span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt; Dose escalation</span></span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt;  3        0    Escalate                          </span></span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt;  3        1    Treat 3 more patients at this dose</span></span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt;  3        &gt;= 2 Stop escalation                   </span></span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Escalate                          </span></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Stop escalation                   </span></span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; Search for the MTD</span></span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt;  3        0    Treat 3 more patients at this dose</span></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Select this dose as the MTD       </span></span>
-<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Move to the next lower dose       </span></span>
-<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
-<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt; Stop escalation means that this dose and all higher doses are too</span></span>
-<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; toxic. The search for the MTD starts at the dose below the one at which</span></span>
-<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt; escalation stopped, or at the highest dose when it is escalated from.</span></span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt; No MTD is selected when the search moves below the starting dose.</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">decision_table_3p3</span>(<span class="at">mtd_rule =</span> <span class="st">&quot;expand&quot;</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt; 3+3 decision table, MTD rule: expand (the highest dose with at most 1 DLT in 6)</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co">#&gt; Dose escalation</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a><span class="co">#&gt;  3        0    Escalate                          </span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co">#&gt;  3        1    Treat 3 more patients at this dose</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="co">#&gt;  3        &gt;= 2 Stop escalation                   </span></span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Escalate                          </span></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Stop escalation                   </span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt; Search for the MTD</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt;  Patients DLTs Decision                          </span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt;  3        0    Treat 3 more patients at this dose</span></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="co">#&gt;  6        &lt;= 1 Select this dose as the MTD       </span></span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt;  6        &gt;= 2 Move to the next lower dose       </span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="co">#&gt; Stop escalation means that this dose and all higher doses are too</span></span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="co">#&gt; toxic. The search for the MTD starts at the dose below the one at which</span></span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="co">#&gt; escalation stopped, or at the highest dose when it is escalated from.</span></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co">#&gt; No MTD is selected when the search moves below the starting dose.</span></span></code></pre></div>
+</div>
+<div id="tables-and-figures" class="section level2">
+<h2>Tables and figures</h2>
+<p><code>oc_scenarios()</code> tabulates the true DLT rates of the
+scenarios with their true MTDs (and, when response rates are given, the
+true utilities and OBDs). <code>oc_results()</code> collects the results
+of any of the simulation functions, of their <code>_multi</code>
+versions and of <code>oc_3p3()</code> in one long data frame, and
+<code>oc_compare()</code> judges them against the true doses: how often
+the true MTD or OBD is selected, how many patients are treated there,
+how often an overdose is selected and how many patients are treated at
+overdoses. All three have <code>print()</code> and <code>plot()</code>
+methods. The 3+3 design is given as a list of <code>oc_3p3()</code>
+results named by the scenarios.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>scenarios_two <span class="ot">&lt;-</span> scenarios[<span class="fu">c</span>(<span class="st">&quot;MTD at dose 2&quot;</span>, <span class="st">&quot;MTD at dose 4&quot;</span>)]</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>truth <span class="ot">&lt;-</span> <span class="fu">oc_scenarios</span>(scenarios_two, <span class="at">target =</span> <span class="fl">0.30</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>truth</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt; True scenarios: 2 scenario(s), 5 doses </span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt; True MTD: DLT probability closest to 0.3 </span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; MTD at dose 2</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt;             1    2    3    4    5</span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; p_true   0.15 0.30 0.45 0.60 0.75</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a><span class="co">#&gt; true MTD         *               </span></span>
+<span id="cb19-11"><a href="#cb19-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb19-12"><a href="#cb19-12" tabindex="-1"></a><span class="co">#&gt; MTD at dose 4</span></span>
+<span id="cb19-13"><a href="#cb19-13" tabindex="-1"></a><span class="co">#&gt;             1    2    3    4    5</span></span>
+<span id="cb19-14"><a href="#cb19-14" tabindex="-1"></a><span class="co">#&gt; p_true   0.02 0.06 0.15 0.30 0.50</span></span>
+<span id="cb19-15"><a href="#cb19-15" tabindex="-1"></a><span class="co">#&gt; true MTD                   *</span></span>
+<span id="cb19-16"><a href="#cb19-16" tabindex="-1"></a></span>
+<span id="cb19-17"><a href="#cb19-17" tabindex="-1"></a>boin_two <span class="ot">&lt;-</span> <span class="fu">sim_boin_multi</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">scenarios =</span> scenarios_two,</span>
+<span id="cb19-18"><a href="#cb19-18" tabindex="-1"></a>                           <span class="at">n_cohort =</span> <span class="dv">10</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">2000</span>,</span>
+<span id="cb19-19"><a href="#cb19-19" tabindex="-1"></a>                           <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb19-20"><a href="#cb19-20" tabindex="-1"></a>three_two <span class="ot">&lt;-</span> <span class="fu">lapply</span>(scenarios_two, <span class="cf">function</span>(p) <span class="fu">oc_3p3</span>(<span class="at">p_true =</span> p))</span>
+<span id="cb19-21"><a href="#cb19-21" tabindex="-1"></a></span>
+<span id="cb19-22"><a href="#cb19-22" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">oc_results</span>(<span class="at">BOIN =</span> boin_two, <span class="st">&quot;3+3&quot;</span> <span class="ot">=</span> three_two)</span>
+<span id="cb19-23"><a href="#cb19-23" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">oc_compare</span>(<span class="at">BOIN =</span> boin_two, <span class="st">&quot;3+3&quot;</span> <span class="ot">=</span> three_two, <span class="at">truth =</span> truth)</span>
+<span id="cb19-24"><a href="#cb19-24" tabindex="-1"></a>comparison</span>
+<span id="cb19-25"><a href="#cb19-25" tabindex="-1"></a><span class="co">#&gt; Comparison of 2 design(s) with the true doses</span></span>
+<span id="cb19-26"><a href="#cb19-26" tabindex="-1"></a><span class="co">#&gt; Correct: the true MTD for designs selecting an MTD, the true OBD for designs selecting an OBD</span></span>
+<span id="cb19-27"><a href="#cb19-27" tabindex="-1"></a><span class="co">#&gt; Overdose: true DLT probability above 0.3 </span></span>
+<span id="cb19-28"><a href="#cb19-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb19-29"><a href="#cb19-29" tabindex="-1"></a><span class="co">#&gt; MTD at dose 2</span></span>
+<span id="cb19-30"><a href="#cb19-30" tabindex="-1"></a><span class="co">#&gt;            Correct (%) Pts at correct (%) Overdose sel. (%) Pts at overdose</span></span>
+<span id="cb19-31"><a href="#cb19-31" tabindex="-1"></a><span class="co">#&gt; BOIN (MTD)        55.9               44.2              18.8             6.3</span></span>
+<span id="cb19-32"><a href="#cb19-32" tabindex="-1"></a><span class="co">#&gt; 3+3 (MTD)         30.8               36.7               9.4             2.1</span></span>
+<span id="cb19-33"><a href="#cb19-33" tabindex="-1"></a><span class="co">#&gt;            No selection (%) Patients</span></span>
+<span id="cb19-34"><a href="#cb19-34" tabindex="-1"></a><span class="co">#&gt; BOIN (MTD)              1.4     27.6</span></span>
+<span id="cb19-35"><a href="#cb19-35" tabindex="-1"></a><span class="co">#&gt; 3+3 (MTD)              18.6      9.6</span></span>
+<span id="cb19-36"><a href="#cb19-36" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb19-37"><a href="#cb19-37" tabindex="-1"></a><span class="co">#&gt; MTD at dose 4</span></span>
+<span id="cb19-38"><a href="#cb19-38" tabindex="-1"></a><span class="co">#&gt;            Correct (%) Pts at correct (%) Overdose sel. (%) Pts at overdose</span></span>
+<span id="cb19-39"><a href="#cb19-39" tabindex="-1"></a><span class="co">#&gt; BOIN (MTD)        62.3               34.0              12.7             4.0</span></span>
+<span id="cb19-40"><a href="#cb19-40" tabindex="-1"></a><span class="co">#&gt; 3+3 (MTD)         31.9               21.9               6.6             1.6</span></span>
+<span id="cb19-41"><a href="#cb19-41" tabindex="-1"></a><span class="co">#&gt;            No selection (%) Patients</span></span>
+<span id="cb19-42"><a href="#cb19-42" tabindex="-1"></a><span class="co">#&gt; BOIN (MTD)              0.0     29.8</span></span>
+<span id="cb19-43"><a href="#cb19-43" tabindex="-1"></a><span class="co">#&gt; 3+3 (MTD)               0.5     15.4</span></span></code></pre></div>
+<p>When the MTD is dose 4, BOIN selects it in 62.3 percent of the trials
+and the 3+3 design in 31.9 percent. The selection of every dose is drawn
+by the <code>plot()</code> method of <code>oc_results()</code>, and the
+comparison by that of <code>oc_compare()</code>.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">plot</span>(results)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">plot</span>(comparison)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
 </div>
 <div id="agreement-with-the-boin-package" class="section level2">
 <h2>Agreement with the BOIN package</h2>
@@ -694,23 +790,26 @@ package’s test suite checks this directly whenever the BOIN package is
 installed, and <code>inst/validation/compare-with-BOIN.R</code> runs the
 same comparison over 200 configurations covering every combination of
 the options the two packages share.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>reference <span class="ot">&lt;-</span> BOIN<span class="sc">::</span><span class="fu">get.oc</span>(</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p.true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">ncohort =</span> <span class="dv">20</span>, <span class="at">cohortsize =</span> <span class="dv">3</span>, <span class="at">n.earlystop =</span> <span class="dv">18</span>,</span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">ntrial =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">20</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_earlystop =</span> <span class="dv">18</span>,</span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>)</span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>sel_percent), reference<span class="sc">$</span>selpercent)</span>
-<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>n_pts_dose), reference<span class="sc">$</span>npatients)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>reference <span class="ot">&lt;-</span> BOIN<span class="sc">::</span><span class="fu">get.oc</span>(</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p.true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  <span class="at">ncohort =</span> <span class="dv">20</span>, <span class="at">cohortsize =</span> <span class="dv">3</span>, <span class="at">n.earlystop =</span> <span class="dv">18</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="at">ntrial =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>ours <span class="ot">&lt;-</span> <span class="fu">sim_boin</span>(</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  <span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>, <span class="fl">0.25</span>, <span class="fl">0.45</span>, <span class="fl">0.60</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  <span class="at">n_cohort =</span> <span class="dv">20</span>, <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_earlystop =</span> <span class="dv">18</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>  <span class="at">n_trials =</span> <span class="dv">1000</span>, <span class="at">seed =</span> <span class="dv">6</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>)</span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a></span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>sel_percent), reference<span class="sc">$</span>selpercent)</span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>n_pts_dose), reference<span class="sc">$</span>npatients)</span></code></pre></div>
 </div>
 <div id="references" class="section level2">
 <h2>References</h2>
+<p>Kojima, M., Wende, W. and Zhao, H. (2024). Tips for Accelerating BOIN
+Design. <em>Therapeutic Innovation &amp; Regulatory Science</em>, 58,
+1129-1137.</p>
 <p>Liu S. and Yuan, Y. (2015). Bayesian Optimal Interval Designs for
 Phase I Clinical Trials. <em>Journal of the Royal Statistical Society:
 Series C</em>, 64, 507-523.</p>

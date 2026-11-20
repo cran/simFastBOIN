@@ -11,7 +11,7 @@
 <!-- badges: end -->
 
 Simulation tools for Bayesian optimal interval (BOIN) designs in phase I
-dose-finding trials. The documentation, with the four vignettes, is also
+dose-finding trials. The documentation, with the six vignettes, is also
 available at <https://gosukehommaex.github.io/simFastBOIN/>.
 
 ## Overview
@@ -50,6 +50,40 @@ drug-combination design of Lin and Yin (2017), which looks for an MTD
 combination in a matrix of doses. It follows `BOIN::get.oc.comb()` trial by
 trial and reproduces the example of Yan et al. (2020) to the printed precision.
 
+Version 2.2.0 adds the BOIN-ET design of Takeda et al. (2018), which decides
+from both the DLT and the response and selects the optimal biological dose
+(OBD), with its time-to-event (TITE-BOIN-ET) and backfill (BF-BOIN-ET)
+versions. The boundaries and the decision table of Takeda et al. (2018) are
+reproduced exactly, and the operating characteristics agree within simulation
+error with those of the 'boinet' and 'bfboinet' packages of the authors.
+
+The same version adds the BOIN12 design of Lin et al. (2020), which treats each
+cohort at the dose with the most desirable balance of response and toxicity,
+measured by a utility. Its desirability score table reproduces Table 3 of the
+article in all 166 cells, and its engine agrees trial by trial with a separate
+Python implementation. The titration of the BOIN design can now stop at a given
+dose, which with an early stop at six patients gives the accelerated BOIN design
+of Kojima et al. (2024).
+
+Its time-to-event version, TITE-BOIN12 (Zhou et al., 2022), treats new
+patients while the DLT or the response of earlier patients is still pending,
+which shortens the trial; when every decision waits for all the outcomes it
+gives exactly the trials of BOIN12.
+
+Comb-BOIN12 (Lu et al., 2025) extends BOIN12 to two drugs given together and
+selects the optimal biological dose combination with a logistic model of the
+response. With one row of combinations its trials are those of BOIN12.
+TITE-Comb-BOIN12 applies its rules at the decision times of TITE-BOIN12.
+BOIN-ETC (Kakizume et al., 2024) divides the dose matrix of two drugs into
+subtrials along which the toxicity increases, runs BOIN-ET in each of them
+and selects the optimal dose combination by a utility, in the three versions
+of the article.
+
+Whatever the design, `oc_scenarios()`, `oc_results()` and `oc_compare()` set
+the operating characteristics of several designs and scenarios side by side
+and judge them against the true MTDs and OBDs, with `print()` and `plot()`
+methods.
+
 ## Installation
 
 ```r
@@ -59,8 +93,8 @@ install.packages("simFastBOIN")
 Or the development version:
 
 ```r
-# install.packages("devtools")
-devtools::install_github("gosukehommaEX/simFastBOIN")
+# install.packages("pak")
+pak::pak("gosukehommaEX/simFastBOIN")
 ```
 
 Since version 2.0.0 the package contains compiled code, so a working C++
@@ -221,6 +255,56 @@ sim_comb_boin(
 | `comb_boin_select_mtd()` | MTD combination selection from completed trials |
 | `comb_boin_next()` | Combination for the next cohort of a trial in progress, with `print()` and `plot()` methods |
 
+**Optimal biological dose (BOIN-ET)**
+
+| Function | Purpose |
+|---|---|
+| `boin_et_boundary()` | Boundaries of the BOIN-ET design for the DLT and the response |
+| `boin_et_decision_table()` | Decision table indexed by DLTs and responses |
+| `sim_boin_et()` | Operating characteristics with the selection of the optimal biological dose (OBD) |
+| `sim_boin_et_multi()` | The same across scenarios |
+| `boin_et_simulate()` | Raw trial data from the BOIN-ET engine |
+| `boin_et_select_obd()` | OBD selection from completed trials |
+| `sim_tite_boin_et()` | Operating characteristics of the time-to-event TITE-BOIN-ET design |
+| `sim_tite_boin_et_multi()` | The same across scenarios |
+| `tite_boin_et_simulate()` | Raw trial data from the TITE-BOIN-ET engine |
+| `sim_bf_boin_et()` | Operating characteristics of the backfill BF-BOIN-ET design |
+| `sim_bf_boin_et_multi()` | The same across scenarios |
+
+**Optimal biological dose (BOIN12 and TITE-BOIN12)**
+
+| Function | Purpose |
+|---|---|
+| `boin12_decision_table()` | Desirability score table indexed by patients, DLTs and responses |
+| `sim_boin12()` | Operating characteristics with the selection of the OBD |
+| `sim_boin12_multi()` | The same across scenarios |
+| `boin12_simulate()` | Raw trial data from the BOIN12 engine |
+| `boin12_select_obd()` | OBD selection from completed trials |
+| `sim_tite_boin12()` | Operating characteristics of the time-to-event TITE-BOIN12 design |
+| `sim_tite_boin12_multi()` | The same across scenarios |
+| `tite_boin12_simulate()` | Raw trial data from the TITE-BOIN12 engine |
+
+**Optimal biological dose combinations (Comb-BOIN12 and TITE-Comb-BOIN12)**
+
+| Function | Purpose |
+|---|---|
+| `sim_comb_boin12()` | Operating characteristics with the selection of the OBD combination |
+| `sim_comb_boin12_multi()` | The same across scenarios |
+| `comb_boin12_simulate()` | Raw trial data from the Comb-BOIN12 engine |
+| `comb_boin12_select_obd()` | OBD combination selection from completed trials |
+| `sim_tite_comb_boin12()` | Operating characteristics of the time-to-event TITE-Comb-BOIN12 design |
+| `sim_tite_comb_boin12_multi()` | The same across scenarios |
+| `tite_comb_boin12_simulate()` | Raw trial data from the TITE-Comb-BOIN12 engine |
+
+**Optimal dose combinations (BOIN-ETC)**
+
+| Function | Purpose |
+|---|---|
+| `sim_boin_etc()` | Operating characteristics of BOIN-ETC1, 2 or 3 with the selection of the optimal dose combination |
+| `sim_boin_etc_multi()` | The same across scenarios |
+| `boin_etc_simulate()` | Raw trial data from the BOIN-ETC engine |
+| `boin_etc_select_obd()` | Optimal dose combination selection from completed trials |
+
 **3+3 design**
 
 | Function | Purpose |
@@ -229,11 +313,20 @@ sim_comb_boin(
 | `sim_3p3()` | The same by simulation, as a check on the closed form |
 | `decision_table_3p3()` | Decision table of the design |
 
+**Tables and figures**
+
+| Function | Purpose |
+|---|---|
+| `oc_scenarios()` | True scenarios with the utilities and the true MTDs and OBDs |
+| `oc_results()` | Results of several designs and scenarios in one long table |
+| `oc_compare()` | Several designs judged against the true doses: correct selection, overdosing, sample size |
+
 ## Design options
 
 | Argument | Effect |
 |---|---|
 | `titration` | Treat one patient per dose until the first DLT, then switch to full cohorts |
+| `titration_doses` | Stop the titration at this dose; with `n_earlystop = 6`, the accelerated BOIN design of Kojima et al. (2024) |
 | `extrasafe` | Add a stopping rule at the lowest dose that triggers before elimination |
 | `bound_mtd` | Refuse to select a dose whose estimate exceeds the de-escalation boundary |
 | `n_earlystop` | Stop once the current dose has accrued this many patients and the design would stay |
@@ -368,6 +461,158 @@ plot(nxt)  # the dose matrix with the data and the decision
 The waterfall design of Zhang and Yuan (2016), which looks for the MTD contour,
 is not provided. See `vignette("simFastBOIN-combination")`.
 
+## Optimal biological dose: the BOIN-ET design
+
+For targeted and immune therapies the aim is often the optimal biological dose
+(OBD), which weighs the response against the toxicity, rather than the MTD. The
+BOIN-ET design of Takeda, Taguri and Morita (2018) decides the next dose from
+both the DLT rate and the response rate at the current dose, with boundaries
+`lambda1`, `lambda2` and `eta1` that minimize the probability of an incorrect
+decision, and selects the OBD at the end of the trial.
+
+```r
+boin_et_decision_table(target = 0.30, target_resp = 0.60, n = c(3, 6))
+
+oc <- sim_boin_et(
+  target = 0.30, target_resp = 0.60,
+  p_true = c(0.05, 0.15, 0.25, 0.30, 0.35, 0.40),
+  p_resp = c(0.05, 0.35, 0.55, 0.65, 0.75, 0.70),
+  n_cohort = 12, cohort_size = 3, n_trials = 10000
+)
+oc
+```
+
+The rules follow the 'boinet' package (Yamaguchi, Takeda and Maruo, 2025),
+the reference implementation of the authors: the boundary search of
+`boinet::gridoptim()`, the admissibility of a dose re-derived after every
+cohort, and the estimators and selection rules of `boinet::obd.select()`
+(observed rates, model-averaged unimodal isotonic regression or fractional
+polynomial logistic regression; the highest response up to the estimated MTD
+or one of three utilities). The trial runs in C++ and the OBD selection too;
+the model-based estimates are computed once for every distinct set of final
+data. `boin_et_select_obd()` selects the OBD from completed trials.
+
+Two rules differ from 'boinet', to keep to Takeda et al. (2018), who do not
+allow dose skipping during escalation: a dose excluded by its DLT data also
+excludes every higher dose, as in the later BF-BOIN-ET design of the same
+group, and an escalation from the highest dose ends the trial when that dose
+is excluded. `boinet_compatible = TRUE` applies the rules of 'boinet' exactly.
+
+The time-to-event version, TITE-BOIN-ET (Takeda, Morita and Taguri, 2020),
+lets patients arrive while others are still assessed, and the backfill
+version, BF-BOIN-ET (Takeda, Zhu and Hirakawa, 2025), treats the patients who
+arrive in the meantime at lower doses with a promising response rate:
+
+```r
+oc <- sim_tite_boin_et(
+  target = 0.30, target_resp = 0.60,
+  p_true = c(0.05, 0.15, 0.25, 0.30, 0.35, 0.40),
+  p_resp = c(0.05, 0.35, 0.55, 0.65, 0.75, 0.70),
+  n_cohort = 12, cohort_size = 3, window = 30, resp_window = 45,
+  accrual_rate = 1 / 10, n_trials = 10000
+)
+
+oc_bf <- sim_bf_boin_et(
+  target = 0.30, target_resp = 0.25,
+  p_true = c(0.03, 0.05, 0.20, 0.22, 0.45),
+  p_resp = c(0.05, 0.10, 0.50, 0.68, 0.70),
+  n_cohort = 10, cohort_size = 3, window = 1, accrual_rate = 3,
+  n_trials = 10000
+)
+```
+
+The rules follow `boinet::tite.boinet()` and `bfboinet::get.oc.backboinet()`.
+
+How the implementation is checked:
+
+* The boundaries 0.14, 0.35 and 0.48 and the decision tables of Table 2 of
+  Takeda et al. (2018) are reproduced exactly, and
+  `inst/reproduce/reproduce_Takeda2018.R` sets the simulations beside Table 3.
+  `inst/reproduce/reproduce_Takeda2020.R` does the same for Table 2 of
+  Takeda et al. (2020), whose simulations did not wait for finished
+  assessments (`min_completed_share = 0`), and
+  `inst/reproduce/reproduce_Takeda2025.R` for Tables 1 and 2 of Takeda et
+  al. (2025).
+* The tests compare the boundaries with `boinet::gridoptim()` and the OBD of
+  simulated trials with `boinet::obd.select()` exactly.
+* The simulated trials agree exactly with a separate implementation written in
+  Python, fed with the same random numbers.
+* `inst/validation/compare-with-boinet.R` compares the operating
+  characteristics with `boinet::boinet()` and `boinet::tite.boinet()`, and
+  `inst/validation/compare-with-bfboinet.R` with
+  `bfboinet::get.oc.backboinet()`. The packages draw their random numbers
+  differently, so they agree in distribution, not trial by trial.
+* The TITE-BOIN-ET and BF-BOIN-ET engines agree exactly with separate Python
+  implementations of the R code of 'boinet' and 'bfboinet'.
+
+For two drugs given together, `sim_boin_etc()` runs BOIN-ET in subtrials of
+the dose matrix, the BOIN-ETC design of Kakizume et al. (2024).
+`inst/reproduce/reproduce_Kakizume2024.R` compares it with the tables of the
+article and `inst/validation/compare-with-BOINETC.R` with the code of the
+authors.
+
+See `vignette("simFastBOIN-boin-et")` for the decision rules, the selection of
+the OBD, the dose moves that differ from 'boinet', BOIN-ETC and the results of
+these checks.
+
+## Optimal biological dose: the BOIN12 design
+
+The BOIN12 design of Lin et al. (2020) scores each patient by a utility, 100 for
+a response without DLT, 0 for a DLT without response and two values in between
+elicited from the clinicians (40 and 60 by default). The next cohort goes to
+the dose, among the current one and its neighbors, whose utility is most likely
+to exceed a benchmark, after the BOIN boundaries have ruled out an escalation
+from a toxic dose. The desirabilities can be tabulated for the protocol:
+
+```r
+boin12_decision_table(target = 0.35, target_resp = 0.25)
+```
+
+Here `target` is the highest acceptable DLT rate and `target_resp` the lowest
+acceptable response rate. The operating characteristics follow the same pattern
+as the other designs:
+
+```r
+oc <- sim_boin12(
+  target = 0.35, target_resp = 0.25,
+  p_true = c(0.05, 0.12, 0.27, 0.35, 0.50),
+  p_resp = c(0.20, 0.35, 0.36, 0.37, 0.38),
+  n_cohort = 12, cohort_size = 3, n_trials = 10000
+)
+oc
+```
+
+The table reproduces Table 3 of Lin et al. (2020) in all 166 cells
+(`inst/reproduce/reproduce_Lin2020.R`), and
+`inst/validation/compare-with-escalation.R` compares the operating
+characteristics with the BOIN12 design of the 'escalation' package.
+
+The time-to-event version, TITE-BOIN12 (Zhou et al., 2022), treats new
+patients while the DLT or the response of earlier patients is still pending,
+replacing each pending outcome by its expectation given the time followed. The
+windows and the accrual rate are given in the same unit of time:
+
+```r
+oc <- sim_tite_boin12(
+  target = 0.35, target_resp = 0.25,
+  p_true = c(0.05, 0.12, 0.27, 0.35, 0.50),
+  p_resp = c(0.20, 0.35, 0.36, 0.37, 0.38),
+  n_cohort = 12, cohort_size = 3,
+  window = 1.5, resp_window = 2, accrual_rate = 3,  # months
+  n_trials = 10000
+)
+oc
+```
+
+`inst/reproduce/reproduce_Zhou2022.R` compares the desirabilities of Table S.3
+of the Supplement of Zhou et al. (2022) and the operating characteristics of
+BOIN12 and TITE-BOIN12 in their Figure 3.
+
+See `vignette("simFastBOIN-boin12")` for the rules, the arguments that give the
+rules of the simulations of the articles, Comb-BOIN12 and TITE-Comb-BOIN12 for
+two drugs given together, a comparison of BOIN, BOIN-ET and BOIN12 on the same
+scenarios, and the results of these checks.
+
 ## Why the trials stop
 
 `boin_simulate()` records a reason for every trial, and `sim_boin()` reports the
@@ -461,7 +706,9 @@ result of either has the same component names as the result of `sim_boin()`, so
 the two designs can be tabulated side by side.
 
 `decision_table_3p3()` shows the rule itself, with `print()` and `plot()`
-methods like those of the BOIN decision table.
+methods like those of the BOIN decision table. `oc_compare()` judges the 3+3
+and BOIN designs against the true MTDs of `oc_scenarios()`, as shown in the
+section "Tables and figures" of `vignette("simFastBOIN-introduction")`.
 
 ```r
 decision_table_3p3(mtd_rule = "expand")
@@ -511,6 +758,41 @@ in Drug-Combination Trials. *Statistical Methods in Medical Research*, 26(5),
 Zhang, L. and Yuan, Y. (2016). A Practical Bayesian Design to Identify the
 Maximum Tolerated Dose Contour for Drug Combination Trials. *Statistics in
 Medicine*, 35(27), 4924-4936.
+
+Takeda, K., Taguri, M. and Morita, S. (2018). BOIN-ET: Bayesian Optimal
+Interval Design for Dose Finding Based on Both Efficacy and Toxicity Outcomes.
+*Pharmaceutical Statistics*, 17(4), 383-395.
+
+Takeda, K., Morita, S. and Taguri, M. (2020). TITE-BOIN-ET: Time-to-event
+Bayesian optimal interval design to accelerate dose-finding based on both
+efficacy and toxicity outcomes. *Pharmaceutical Statistics*, 19, 335-349.
+
+Takeda, K., Zhu, J. and Hirakawa, A. (2025). BF-BOIN-ET: A Backfill Bayesian
+Optimal Interval Design Using Efficacy and Toxicity Outcomes for Dose
+Optimization. *Pharmaceutical Statistics*, 24, e2470.
+
+Yamaguchi, Y., Takeda, K. and Maruo, K. (2025). boinet: An R Package for
+Bayesian Optimal Interval Design for Dose Finding Based on Both Efficacy and
+Toxicity Outcomes. *The R Journal*, 17(2), 15-34.
+
+Lin, R., Zhou, Y., Yan, F., Li, D. and Yuan, Y. (2020). BOIN12: Bayesian
+Optimal Interval Phase I/II Trial Design for Utility-Based Dose Finding in
+Immunotherapy and Targeted Therapies. *JCO Precision Oncology*, 4, 1393-1402.
+
+Zhou, Y., Lin, R., Lee, J. J., Li, D., Wang, L., Li, R. and Yuan, Y. (2022).
+TITE-BOIN12: A Bayesian Phase I/II Trial Design to Find the Optimal Biological
+Dose with Late-Onset Toxicity and Efficacy. *Statistics in Medicine*, 41(11),
+1918-1931.
+
+Lu, M., Zhang, J., Yuan, Y. and Lin, R. (2025). Comb-BOIN12: A Utility-Based
+Bayesian Optimal Interval Design for Dose Optimization in Cancer
+Drug-Combination Trials. *Statistics in Biopharmaceutical Research*, 17(2),
+266-276.
+
+Kakizume, T., Takeda, K., Taguri, M. and Morita, S. (2024). BOIN-ETC: A
+Bayesian Optimal Interval Design Considering Efficacy and Toxicity to Identify
+the Optimal Dose Combinations. *Statistical Methods in Medical Research*,
+33(4), 716-727.
 
 ## License
 
