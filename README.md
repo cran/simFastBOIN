@@ -11,8 +11,13 @@
 <!-- badges: end -->
 
 Simulation tools for Bayesian optimal interval (BOIN) designs in phase I
-dose-finding trials. The documentation, with the six vignettes, is also
-available at <https://gosukehommaex.github.io/simFastBOIN/>.
+dose-finding trials. The documentation, with the seven vignettes, is also
+available at <https://gosukehommaex.github.io/simFastBOIN/>, with a
+[cheat sheet](https://gosukehommaex.github.io/simFastBOIN/cheatsheet/simFastBOIN_cheatsheet.html)
+of the functions and articles on
+[how the package is checked](https://gosukehommaex.github.io/simFastBOIN/articles/simFastBOIN-validation.html)
+and on its
+[computation time](https://gosukehommaex.github.io/simFastBOIN/articles/simFastBOIN-speed.html).
 
 ## Overview
 
@@ -79,10 +84,38 @@ subtrials along which the toxicity increases, runs BOIN-ET in each of them
 and selects the optimal dose combination by a utility, in the three versions
 of the article.
 
-Whatever the design, `oc_scenarios()`, `oc_results()` and `oc_compare()` set
-the operating characteristics of several designs and scenarios side by side
-and judge them against the true MTDs and OBDs, with `print()` and `plot()`
-methods.
+Version 2.3.0 adds six designs. Two extend the single-agent design: the iBOIN
+design of Zhou et al. (2021) brings prior information, a
+skeleton of prior DLT probabilities and a prior effective sample size, into the
+decision boundaries, which then depend on the dose; `iboin_boundary()`
+reproduces Table 1 of the article, and without prior information the trials
+are those of `sim_boin()`. The gBOIN design of Mu et al. (2019) decides from
+toxicity grades that carry scores, such as the equivalent toxicity score,
+instead of from the DLT alone; with the two scores 0 and 1 its trials are
+those of `sim_boin()`. The gBOIN-ET design of Takeda et al. (2022) does the
+same for the optimal biological dose: toxicity grades and efficacy grades
+carry scores, and the mean scores take the place of the DLT and response
+rates of BOIN-ET (`sim_gboin_et()`). Its time-to-event version,
+TITE-gBOIN-ET (Takeda et al., 2023), enrolls the next cohort while earlier
+patients are still assessed (`sim_tite_gboin_et()`). For two drugs given
+together, the waterfall design of Zhang and Yuan (2016) finds the MTD
+contour, one MTD at every dose level of one of the drugs, by a sequence of
+single-agent BOIN subtrials (`sim_waterfall()`); it follows
+`BOIN::get.oc.comb()` with `mtd.contour = TRUE`. The U-BOIN design of Zhou,
+Lee and Yuan (2019) finds the optimal biological dose from the posterior mean
+utility of the joint outcome of a patient, after a first stage that runs as
+the BOIN design (`sim_uboin()`).
+
+Each of these designs is compared with the tables of its article and,
+where one exists, with a reference implementation in another R package, and
+its engine agrees trial by trial with a separate implementation in Python;
+the sections below give the results.
+
+For every design but the waterfall design, `oc_scenarios()`, `oc_results()`
+and `oc_compare()` set the operating characteristics of several designs and
+scenarios side by side and judge them against the true MTDs and OBDs, with
+`print()` and `plot()` methods; `vignette("simFastBOIN-comparison")` applies
+them to every family of designs.
 
 ## Installation
 
@@ -225,6 +258,25 @@ sim_comb_boin(
 | `boin_isotonic()` | Isotonic estimates of the dose-toxicity curve |
 | `boin_select_mtd()` | MTD selection from completed trials |
 
+**Prior information (iBOIN)**
+
+| Function | Purpose |
+|---|---|
+| `iboin_boundary()` | Boundaries by dose and sample size from a skeleton and a prior effective sample size |
+| `sim_iboin()` | Operating characteristics for one scenario |
+| `sim_iboin_multi()` | Operating characteristics across scenarios |
+| `iboin_simulate()` | Raw trial data from the engine |
+| `iboin_select_mtd()` | MTD selection with or without the prior information |
+
+**Toxicity grades (gBOIN)**
+
+| Function | Purpose |
+|---|---|
+| `sim_gboin()` | Operating characteristics for one scenario of grade probabilities |
+| `sim_gboin_multi()` | Operating characteristics across scenarios |
+| `gboin_simulate()` | Raw trial data from the engine, with the patients of each grade |
+| `gboin_select_mtd()` | MTD selection from the total scores |
+
 **Time-to-event BOIN (TITE-BOIN)**
 
 | Function | Purpose |
@@ -255,6 +307,15 @@ sim_comb_boin(
 | `comb_boin_select_mtd()` | MTD combination selection from completed trials |
 | `comb_boin_next()` | Combination for the next cohort of a trial in progress, with `print()` and `plot()` methods |
 
+**MTD contour of a drug combination (waterfall)**
+
+| Function | Purpose |
+|---|---|
+| `sim_waterfall()` | Operating characteristics of the waterfall design for one matrix of DLT rates |
+| `sim_waterfall_multi()` | The same across scenarios |
+| `waterfall_simulate()` | Raw trial data from the waterfall engine |
+| `waterfall_select_mtd()` | Selection of the MTD contour from completed trials |
+
 **Optimal biological dose (BOIN-ET)**
 
 | Function | Purpose |
@@ -270,6 +331,28 @@ sim_comb_boin(
 | `tite_boin_et_simulate()` | Raw trial data from the TITE-BOIN-ET engine |
 | `sim_bf_boin_et()` | Operating characteristics of the backfill BF-BOIN-ET design |
 | `sim_bf_boin_et_multi()` | The same across scenarios |
+
+**Optimal biological dose from grades (gBOIN-ET and TITE-gBOIN-ET)**
+
+| Function | Purpose |
+|---|---|
+| `sim_gboin_et()` | Operating characteristics for one scenario of probabilities of toxicity and efficacy categories |
+| `sim_gboin_et_multi()` | The same across scenarios |
+| `gboin_et_simulate()` | Raw trial data from the gBOIN-ET engine, with the patients of each category |
+| `gboin_et_select_obd()` | OBD selection from the total scores, with the linear fractional polynomial of the article |
+| `sim_tite_gboin_et()` | Operating characteristics of the time-to-event TITE-gBOIN-ET design |
+| `sim_tite_gboin_et_multi()` | The same across scenarios |
+| `tite_gboin_et_simulate()` | Raw trial data from the TITE-gBOIN-ET engine |
+
+**Optimal biological dose by the utility of the joint outcome (U-BOIN)**
+
+| Function | Purpose |
+|---|---|
+| `uboin_utility_table()` | Posterior mean utility and admissibility of a dose for every outcome of its patients |
+| `sim_uboin()` | Operating characteristics for one scenario of DLT and response probabilities |
+| `sim_uboin_multi()` | The same across scenarios |
+| `uboin_simulate()` | Raw trial data from the U-BOIN engine |
+| `uboin_select_obd()` | OBD selection from completed trials |
 
 **Optimal biological dose (BOIN12 and TITE-BOIN12)**
 
@@ -337,6 +420,89 @@ sim_comb_boin(
 Note that `n_earlystop` defaults to 18 here, whereas `BOIN::get.oc()` defaults to
 100, which in practice switches the rule off. Set it explicitly when comparing
 the two.
+
+## Prior information: the iBOIN design
+
+The iBOIN design of Zhou et al. (2021) brings prior information on the DLT
+probability of every dose, a skeleton and a prior effective sample size,
+into the decision boundaries, which then depend on the dose and approach
+those of the BOIN design as patients are treated there. Dose elimination and
+the safety stopping rule keep the uniform prior of the BOIN design, so that
+a misleading skeleton cannot weaken them.
+
+```r
+iboin_boundary(target = 0.30, skeleton = c(0.10, 0.19, 0.30, 0.42, 0.54),
+               prior_ess = 3, max_n = 30)
+
+oc <- sim_iboin(
+  target = 0.30, p_true = c(0.08, 0.15, 0.31, 0.45, 0.55),
+  skeleton = c(0.10, 0.19, 0.30, 0.42, 0.54), prior_ess = 3,
+  n_cohort = 10, cohort_size = 3, n_earlystop = 100, n_trials = 10000
+)
+oc
+```
+
+The article gives two ways to select the MTD, with and without the prior
+information, and does not say which one its simulations use; they are
+reproduced with the prior information, the default (`select_with_prior`).
+`robust = TRUE` gives the robust prior of the article. Without prior
+information the trials are those of `sim_boin()` for the same seed.
+
+How the implementation is checked:
+
+* `iboin_boundary()` reproduces the 100 boundaries of Table 1 of Zhou et al.
+  (2021) exactly, and `inst/reproduce/reproduce_Zhou2021.R` sets the
+  simulations beside the rows BOIN, iBOIN and iBOINR of Table S.1 of its
+  supporting information: 144 of the 150 values lie within simulation
+  error, and the other six, the percentage of patients above the MTD in two
+  scenarios, are explained by the definition of that published quantity.
+* The simulated trials agree exactly with a separate implementation written
+  in Python, fed with the same random numbers.
+
+## Toxicity grades: the gBOIN design
+
+The gBOIN design of Mu et al. (2019) decides from toxicity grades that carry
+scores, such as the equivalent toxicity score, instead of from the DLT
+alone. The scores are divided by their maximum, and the mean score at the
+current dose is compared with the boundaries of the BOIN design; the target
+is on the same scale.
+
+```r
+p_grade <- rbind(                      # grades 0 or 1, 2, 3 and 4
+  c(0.83, 0.75, 0.62, 0.51, 0.34, 0.19),
+  c(0.12, 0.15, 0.18, 0.19, 0.16, 0.11),
+  c(0.04, 0.07, 0.11, 0.14, 0.15, 0.11),
+  c(0.01, 0.03, 0.09, 0.16, 0.35, 0.59)
+)
+oc <- sim_gboin(
+  target = 0.47 / 1.5, p_grade = p_grade, score = c(0, 0.5, 1, 1.5),
+  n_cohort = 10, cohort_size = 3, n_earlystop = 100, n_trials = 10000
+)
+oc
+```
+
+A dose is eliminated when the posterior probability that its mean score
+exceeds the target is above the cutoff (`elim_rule = "posterior"`, the rule
+of the article); `elim_rule = "count"` applies the elimination boundary of
+the number of DLTs to the total score, as the 'UnifiedDoseFinding' package
+does. With two categories scored 0 and 1 the trials are those of
+`sim_boin()` for the same seed.
+
+How the implementation is checked:
+
+* `inst/reproduce/reproduce_Mu2019.R` reproduces the 14 boundaries of Table
+  2 of Mu et al. (2019) and sets the simulations beside its Table 5: 101 of
+  the 120 cells lie within simulation error, three hold misprints, and 16 do
+  not agree for a reason that was not found; 13 of these also lie outside
+  the allowance when they are compared with the values of the
+  'UnifiedDoseFinding' package.
+* With `elim_rule = "count"`, all 130 values of
+  `inst/validation/compare-with-UnifiedDoseFinding.R` agree with that
+  package within simulation error.
+* The simulated trials agree exactly with a separate implementation written
+  in Python, fed with the same random numbers.
+
+See `vignette("simFastBOIN-introduction")` for both designs.
 
 ## Late-onset toxicity: the TITE-BOIN design
 
@@ -458,8 +624,46 @@ nxt        # de-escalate to A1B2
 plot(nxt)  # the dose matrix with the data and the decision
 ```
 
-The waterfall design of Zhang and Yuan (2016), which looks for the MTD contour,
-is not provided. See `vignette("simFastBOIN-combination")`.
+See `vignette("simFastBOIN-combination")`.
+
+## The MTD contour: the waterfall design
+
+Several combinations of two drugs can have a DLT probability close to the
+target. The waterfall design of Zhang and Yuan (2016) looks for the MTD
+contour, one MTD at every dose level of drug A, by dividing the dose matrix
+into subtrials run with the single-agent BOIN design. `sim_waterfall()`
+follows `BOIN::get.oc.comb()` with `mtd.contour = TRUE`, the implementation
+of the authors in the BOIN package, including four rules that the article
+does not describe and that the help page lists.
+
+```r
+p_true <- matrix(c(0.01, 0.04, 0.11, 0.15, 0.30,
+                   0.03, 0.05, 0.13, 0.30, 0.50,
+                   0.07, 0.10, 0.30, 0.48, 0.54), nrow = 3, byrow = TRUE)
+oc <- sim_waterfall(target = 0.30, p_true = p_true, cohort_size = 3,
+                    n_trials = 10000)
+oc  # the selection of every combination and of the whole contour
+```
+
+When a subtrial ends without a candidate MTD, `BOIN::get.oc.comb()` drops
+its data from the counts; the package keeps them, and
+`boin_compatible = TRUE` drops them. A trial selects one combination at
+every level of drug A, so the results do not enter `oc_results()` and
+`oc_compare()`, which assume one selected dose per trial.
+
+How the implementation is checked:
+
+* `inst/reproduce/reproduce_Zhang2016.R` sets the simulations beside Tables
+  IV, V and S1 of Zhang and Yuan (2016): with `boin_compatible = TRUE` and
+  the default seed of `BOIN::get.oc.comb()`, all 398 cells are equal to the
+  printed digits.
+* With `boin_compatible = TRUE` and the same seed, all 870 values of
+  `inst/validation/compare-waterfall-with-BOIN.R`, in 20 settings, are
+  equal to those of `BOIN::get.oc.comb()`.
+* The simulated trials agree exactly with a transcription of
+  `BOIN::get.oc.comb()` in Python, fed with the same random numbers.
+
+See `vignette("simFastBOIN-combination")`.
 
 ## Optimal biological dose: the BOIN-ET design
 
@@ -496,7 +700,7 @@ Two rules differ from 'boinet', to keep to Takeda et al. (2018), who do not
 allow dose skipping during escalation: a dose excluded by its DLT data also
 excludes every higher dose, as in the later BF-BOIN-ET design of the same
 group, and an escalation from the highest dose ends the trial when that dose
-is excluded. `boinet_compatible = TRUE` applies the rules of 'boinet' exactly.
+is excluded. `boinet_compatible = TRUE` applies the rules of 'boinet'.
 
 The time-to-event version, TITE-BOIN-ET (Takeda, Morita and Taguri, 2020),
 lets patients arrive while others are still assessed, and the backfill
@@ -532,9 +736,13 @@ How the implementation is checked:
   Takeda et al. (2020), whose simulations did not wait for finished
   assessments (`min_completed_share = 0`), and
   `inst/reproduce/reproduce_Takeda2025.R` for Tables 1 and 2 of Takeda et
-  al. (2025).
+  al. (2025). In scenario 11 of the 2018 and 2020 articles the tables print
+  a response rate of 0.55 at the lowest dose and Figure 2 shows 0.05; the
+  published results agree with 0.05, which the scripts use.
 * The tests compare the boundaries with `boinet::gridoptim()` and the OBD of
-  simulated trials with `boinet::obd.select()` exactly.
+  simulated trials with `boinet::obd.select()`: the same dose is selected in
+  every trial, except that doses whose utilities are equal as fractions tie
+  here, where rounding error decides between them in 'boinet'.
 * The simulated trials agree exactly with a separate implementation written in
   Python, fed with the same random numbers.
 * `inst/validation/compare-with-boinet.R` compares the operating
@@ -554,6 +762,82 @@ authors.
 See `vignette("simFastBOIN-boin-et")` for the decision rules, the selection of
 the OBD, the dose moves that differ from 'boinet', BOIN-ETC and the results of
 these checks.
+
+## Optimal biological dose from grades: gBOIN-ET and TITE-gBOIN-ET
+
+The gBOIN-ET design of Takeda et al. (2022) is the BOIN-ET design for
+toxicity and efficacy outcomes with several categories that each carry a
+score: the mean scores at the current dose take the place of the DLT and
+response rates. Its time-to-event version, TITE-gBOIN-ET (Takeda et al.,
+2023), enrolls the next cohort while earlier patients are still assessed,
+with effective numbers of patients as in TITE-BOIN-ET.
+
+```r
+p_grade <- rbind(                      # grades 0 or 1, 2, 3 and 4
+  c(0.83, 0.75, 0.62, 0.51, 0.34, 0.19),
+  c(0.12, 0.15, 0.18, 0.19, 0.16, 0.11),
+  c(0.04, 0.07, 0.11, 0.14, 0.15, 0.11),
+  c(0.01, 0.03, 0.09, 0.16, 0.35, 0.59)
+)
+p_resp_grade <- rbind(                 # SD or PD, PR and CR
+  c(0.90, 0.70, 0.50, 0.30, 0.25, 0.20),
+  c(0.05, 0.20, 0.35, 0.20, 0.20, 0.20),
+  c(0.05, 0.10, 0.15, 0.50, 0.55, 0.60)
+)
+oc <- sim_gboin_et(
+  target = 0.47 / 1.5, target_resp = 0.95 / 1.5,
+  p_grade = p_grade, p_resp_grade = p_resp_grade,
+  score = c(0, 0.5, 1, 1.5), score_resp = c(0, 1, 1.5),
+  n_cohort = 10, cohort_size = 3, n_trials = 10000
+)
+oc
+
+oc_tite <- sim_tite_gboin_et(
+  target = 0.47 / 1.5, target_resp = 0.95 / 1.5,
+  p_grade = p_grade, p_resp_grade = p_resp_grade,
+  score = c(0, 0.5, 1, 1.5), score_resp = c(0, 1, 1.5),
+  n_cohort = 10, cohort_size = 3,
+  window = 30, resp_window = 60, accrual_rate = 1 / 10,  # days
+  n_trials = 10000
+)
+```
+
+The rules follow `boinet::gboinet()` and `boinet::tite.gboinet()`, with the
+two changes described above for BOIN-ET; `boinet_compatible = TRUE` drops
+them. The selection of the optimal dose of Takeda et al. (2022), the linear
+fractional polynomial among the doses with at least six patients, is
+`est_method = "fp_linear"` with `min_obd_sample = 6`. A dose is excluded for
+its efficacy by the rule of 'boinet' by default; the rule of Section 2.2 of
+the article is `p_eli_resp = target_resp / 2` with `cutoff_eli_resp = 0.50`
+(see `?gboin_et_simulate`).
+
+How the implementation is checked:
+
+* `inst/reproduce/reproduce_Takeda2022.R` reproduces the 12 boundaries
+  printed in Takeda et al. (2022) and sets the simulations beside its Table
+  1, with the category probabilities that the program of the authors draws,
+  which are not those tabulated: 119 of the 130 cells lie within simulation
+  error, four are explained by rules of that program, and 7 do not agree for
+  a reason that was not found. With `boinet_compatible = TRUE`, all 156
+  values of `inst/validation/compare-with-gboinet.R` agree with
+  `boinet::gboinet()` within simulation error.
+* `inst/reproduce/reproduce_Takeda2023.R` sets the simulations of
+  TITE-gBOIN-ET beside Table 1 and Tables S2 to S6 of Takeda et al. (2023).
+  The R program of the authors, written again in C++, reproduces its
+  published summaries exactly; it moves to a lower dose at random in a case
+  in which the design keeps a single dose, and excludes doses with the
+  effective numbers of patients, which the article and
+  `boinet::tite.gboinet()` do not. Of the 570 cells, 273 lie within
+  simulation error and 297 are explained by these two points; against the
+  program without them, all 570 lie within simulation error. With
+  `boinet_compatible = TRUE`, all 168 values of
+  `inst/validation/compare-with-tite-gboinet.R` agree with
+  `boinet::tite.gboinet()` within simulation error.
+* The simulated trials agree exactly with separate implementations written
+  in Python, fed with the same random numbers. With two categories scored 0
+  and 1 they are those of BOIN-ET and TITE-BOIN-ET.
+
+See `vignette("simFastBOIN-boin-et")`.
 
 ## Optimal biological dose: the BOIN12 design
 
@@ -613,6 +897,51 @@ rules of the simulations of the articles, Comb-BOIN12 and TITE-Comb-BOIN12 for
 two drugs given together, a comparison of BOIN, BOIN-ET and BOIN12 on the same
 scenarios, and the results of these checks.
 
+## Optimal biological dose by a utility of the joint outcome: the U-BOIN design
+
+The U-BOIN design of Zhou, Lee and Yuan (2019) runs the BOIN design until a
+dose has 12 patients (`n_stage1`), and then treats each cohort above the
+highest dose tried while the DLT rate observed there stays at or below the
+escalation boundary, and otherwise at the admissible dose with the largest
+posterior mean utility of the four outcomes of a patient. The OBD is
+selected by the same utility at the end of the trial. Here `tox_upper` is
+the highest acceptable DLT probability and `resp_lower` the lowest
+acceptable response probability.
+
+```r
+uboin_utility_table(3, tox_upper = 0.30, resp_lower = 0.20)
+
+oc <- sim_uboin(
+  tox_upper = 0.30, resp_lower = 0.20,
+  p_true = c(0.02, 0.15, 0.30, 0.45, 0.60),
+  p_resp = c(0.20, 0.65, 0.65, 0.65, 0.65),
+  n_cohort = 18, cohort_size = 3, resp_assoc = 0.2, n_trials = 10000
+)
+oc
+```
+
+The article gives neither the priors of its toxicity and futility rules nor
+whether doses not yet tried can be assigned in stage II. Beta(1, 1) priors
+and the tried doses only reproduce its simulations and are the defaults; the
+decision tables of its supporting information are reproduced with
+`prior_resp = c(0.05, 0.05)`. There is no reference implementation.
+
+How the implementation is checked:
+
+* `inst/reproduce/reproduce_Zhou2019.R` sets the simulations beside Table 3
+  of Zhou, Lee and Yuan (2019) and Tables S8 and S9 of its supporting
+  information: all 264 cells lie within simulation error, with the rates of
+  Scenario 7 of Table S8 for Scenario 7 of Table 3 and with s1 = 12 for
+  Table S8, with which the published results agree rather than with the
+  printed rates and the s1 = 9 of the text. The boundaries and the utility
+  tables of the article are reproduced, but for one misprinted boundary of
+  Table 2, and the admissibility of Tables S4 to S6 with
+  `prior_resp = c(0.05, 0.05)`.
+* The simulated trials agree exactly with a separate implementation written
+  in Python, fed with the same random numbers.
+
+See `vignette("simFastBOIN-boin12")`.
+
 ## Why the trials stop
 
 `boin_simulate()` records a reason for every trial, and `sim_boin()` reports the
@@ -647,46 +976,19 @@ all.equal(ours$percent_no_mtd, reference$percentstop)
 
 ## Speed
 
-Five doses, 20 cohorts of three, `n_earlystop = 18` and 10,000 simulated trials,
-measured on one Windows machine:
-
-| | Elapsed |
-|---|---|
-| `BOIN::get.oc()` | 9.98 s |
-| `sim_boin()` | 0.07 s |
-
-That is about two orders of magnitude for this design. The ratio depends on the
-design and on the machine, so the code below re-measures it rather than asking
-you to take the table on trust.
-
-```r
-scenario <- c(0.05, 0.15, 0.25, 0.45, 0.60)
-
-system.time(
-  BOIN::get.oc(target = 0.30, p.true = scenario, ncohort = 20, cohortsize = 3,
-               n.earlystop = 18, ntrial = 10000, seed = 6)
-)
-
-system.time(
-  sim_boin(target = 0.30, p_true = scenario, n_cohort = 20, cohort_size = 3,
-           n_earlystop = 18, n_trials = 10000, seed = 6)
-)
-```
-
-The time-to-event engine was timed on a similar design, five doses and 20
-cohorts of three with the true DLT rates `c(0.05, 0.15, 0.30, 0.45, 0.60)`, a
-three month window and two patients a month, 10,000 trials, all three runs
-together on one Windows machine:
-
-| | Elapsed |
-|---|---|
-| `sim_boin()` | 0.05 s |
-| `sim_tite_boin()`, `method = "imputation"` | 0.09 s |
-| `sim_tite_boin()`, `method = "ess"` | 0.11 s |
-
-Following patients over time costs about twice as much as the BOIN engine. The
-BOIN package has no time-to-event design, so there is no reference
-implementation of TITE-BOIN to time it against.
+The simulation engines are written in C++. Measured on one Windows laptop
+with the settings and the numbers of trials of the comparisons in
+`inst/validation/` and `inst/reproduce/`, the package ran the eleven designs
+that were compared with a reference implementation, in another R package or
+in the code of their authors, between about 8 and 11,000 times faster than
+the reference. For the setting of the previous section, 10,000 trials took
+0.031 seconds with `sim_boin()` and 8 seconds with `BOIN::get.oc()`. The
+other designs ran 10,000 trials in less than a second, except Comb-BOIN12
+and TITE-Comb-BOIN12, which take about 80 seconds with their default
+logistic estimate of the response rates. The article
+[Computation time](https://gosukehommaex.github.io/simFastBOIN/articles/simFastBOIN-speed.html)
+gives the times of every design, and `inst/benchmark/benchmark.R` measures
+them on your own machine.
 
 ## Comparing with the 3+3 design
 
@@ -767,6 +1069,16 @@ Takeda, K., Morita, S. and Taguri, M. (2020). TITE-BOIN-ET: Time-to-event
 Bayesian optimal interval design to accelerate dose-finding based on both
 efficacy and toxicity outcomes. *Pharmaceutical Statistics*, 19, 335-349.
 
+Takeda, K., Morita, S. and Taguri, M. (2022). gBOIN-ET: The Generalized
+Bayesian Optimal Interval Design for Optimal Dose-Finding Accounting for
+Ordinal Graded Efficacy and Toxicity in Early Clinical Trials. *Biometrical
+Journal*, 64(7), 1178-1191.
+
+Takeda, K., Yamaguchi, Y., Taguri, M. and Morita, S. (2023). TITE-gBOIN-ET:
+Time-to-event generalized Bayesian optimal interval design to accelerate
+dose-finding accounting for ordinal graded efficacy and toxicity outcomes.
+*Biometrical Journal*, 65(7), 2200265.
+
 Takeda, K., Zhu, J. and Hirakawa, A. (2025). BF-BOIN-ET: A Backfill Bayesian
 Optimal Interval Design Using Efficacy and Toxicity Outcomes for Dose
 Optimization. *Pharmaceutical Statistics*, 24, e2470.
@@ -793,6 +1105,15 @@ Kakizume, T., Takeda, K., Taguri, M. and Morita, S. (2024). BOIN-ETC: A
 Bayesian Optimal Interval Design Considering Efficacy and Toxicity to Identify
 the Optimal Dose Combinations. *Statistical Methods in Medical Research*,
 33(4), 716-727.
+
+Zhou, Y., Lee, J. J., Wang, S., Bailey, S. and Yuan, Y. (2021). Incorporating
+Historical Information to Improve Phase I Clinical Trials. *Pharmaceutical
+Statistics*, 20, 1017-1034.
+
+Mu, R., Yuan, Y., Xu, J., Mandrekar, S. J. and Yin, J. (2019). gBOIN: A
+Unified Model-Assisted Phase I Trial Design Accounting for Toxicity Grades, and
+Binary or Continuous End Points. *Journal of the Royal Statistical Society:
+Series C*, 68, 289-308.
 
 ## License
 

@@ -135,6 +135,59 @@ round(t(sapply(etc_runs, function(o) {
     "Patients" = o$total_n_pts, "Subtrials" = o$mean_subtrials)
 })), 1)
 
+## -----------------------------------------------------------------------------
+p_grade <- rbind(
+  "Grade 0-1" = c(0.83, 0.75, 0.62, 0.51, 0.34, 0.19),
+  "Grade 2" = c(0.12, 0.15, 0.18, 0.19, 0.16, 0.11),
+  "Grade 3" = c(0.04, 0.07, 0.11, 0.14, 0.15, 0.11),
+  "Grade 4" = c(0.01, 0.03, 0.09, 0.16, 0.35, 0.59)
+)
+cr <- c(0.05, 0.10, 0.15, 0.50, 0.55, 0.60)
+pr <- c(0.05, 0.20, 0.35, 0.20, 0.20, 0.20)
+p_resp_grade <- rbind("SD or PD" = 1 - cr - pr, PR = pr, CR = cr)
+
+g_design <- list(target = 0.47 / 1.5, target_resp = 0.95 / 1.5,
+                 p_grade = p_grade, p_resp_grade = p_resp_grade,
+                 score = c(0, 0.5, 1, 1.5), score_resp = c(0, 1, 1.5),
+                 n_cohort = 10, cohort_size = 3, n_trials = 2000,
+                 seed = 123)
+oc_g <- do.call(sim_gboin_et, g_design)
+oc_g
+
+## -----------------------------------------------------------------------------
+oc_g_article <- do.call(sim_gboin_et,
+                        c(g_design, list(est_method = "fp_linear",
+                                         min_obd_sample = 6)))
+round(rbind(
+  default = c(oc_g$sel_percent, "No OBD" = oc_g$percent_no_obd),
+  "article selection" = c(oc_g_article$sel_percent,
+                          "No OBD" = oc_g_article$percent_no_obd)
+), 1)
+
+## -----------------------------------------------------------------------------
+p_resp_grade_4 <- rbind(
+  PD = c(0.60, 0.50, 0.30, 0.15, 0.10, 0.05),
+  SD = c(0.30, 0.20, 0.20, 0.15, 0.15, 0.15),
+  PR = c(0.05, 0.20, 0.35, 0.20, 0.20, 0.20),
+  CR = c(0.05, 0.10, 0.15, 0.50, 0.55, 0.60)
+)
+tg_design <- list(target = 0.47 / 1.5, target_resp = 1.75 / 3,
+                  p_grade = p_grade, p_resp_grade = p_resp_grade_4,
+                  score = c(0, 0.5, 1, 1.5), score_resp = c(0, 0.25, 1, 3),
+                  n_cohort = 12, cohort_size = 3, window = 30,
+                  resp_window = 60, accrual_rate = 1 / 10, n_trials = 1000,
+                  seed = 123)
+oc_tg <- do.call(sim_tite_gboin_et, tg_design)
+oc_tg
+
+oc_tg_wait <- do.call(sim_tite_gboin_et,
+                      c(tg_design, list(min_completed_share = 1)))
+round(rbind(
+  "wait for half" = c(oc_tg$sel_percent, weeks = oc_tg$duration / 7),
+  "wait for all" = c(oc_tg_wait$sel_percent,
+                     weeks = oc_tg_wait$duration / 7)
+), 1)
+
 ## ----checks, include = FALSE--------------------------------------------------
 read_result <- function(dir, file) {
   utils::read.csv(system.file(dir, "results", file, package = "simFastBOIN"),
@@ -143,20 +196,28 @@ read_result <- function(dir, file) {
 n_pass <- function(x) sum(x$judgement == "PASS")
 n_fail <- function(x) sum(x$judgement == "FAIL")
 
+# Scenario 11 as printed (0.55 at the lowest dose) is not judged; the
+# values outside the tolerance are counted.
+as_printed <- function(x) x[grepl("as printed", x$item), ]
+n_outside <- function(x) {
+  sum(abs(as.numeric(x$published) - as.numeric(x$reproduced)) >
+        as.numeric(x$tolerance))
+}
+
 t18 <- read_result("reproduce", "reproduce_Takeda2018.csv")
 t18_exact <- t18[!grepl("^Scenario", t18$item), ]
-t18_sim <- t18[grepl("^Scenario", t18$item), ]
-t18_s11 <- t18_sim[t18_sim$item == "Scenario 11", ]
+t18_sim <- t18[grepl("^Scenario", t18$item) & t18$judgement != "INFO", ]
+t18_s11p <- as_printed(t18)
 
-t20 <- read_result("reproduce", "reproduce_Takeda2020.csv")
+t20_all <- read_result("reproduce", "reproduce_Takeda2020.csv")
+t20 <- t20_all[t20_all$judgement != "INFO", ]
+t20_s11p <- as_printed(t20_all)
 t20_et <- t20[t20$design == "BOIN-ET", ]
 t20_tite <- t20[t20$design == "TITE-BOIN-ET", ]
-t20_tite_s11 <- t20_tite[t20_tite$item == "Scenario 11", ]
 t20_tite_late <- t20_tite[t20_tite$item %in%
                             paste("Scenario", c(8, 9, 10, 12)) &
                             t20_tite$quantity != "recommendation (%)", ]
-t20_tite_other <- n_fail(t20_tite) - n_fail(t20_tite_s11) -
-  n_fail(t20_tite_late)
+t20_tite_other <- n_fail(t20_tite) - n_fail(t20_tite_late)
 
 t25 <- read_result("reproduce", "reproduce_Takeda2025.csv")
 
@@ -182,4 +243,18 @@ bc_other_text <- if (max(bc_other) == 0) {
   paste("other causes account for at most", max(bc_other),
         "percent of the trials of a setting")
 }
+
+t22 <- read_result("reproduce", "reproduce_Takeda2022.csv")
+t22_bd <- t22[grepl("^Section", t22$item), ]
+t22_sim <- t22[t22$design == "gBOIN-ET" & grepl("^Scenario", t22$item), ]
+t22_fail_pts <- sum(t22_sim$judgement == "FAIL" &
+                      grepl("^Patients", t22_sim$quantity))
+t23 <- read_result("reproduce", "reproduce_Takeda2023.csv")
+t23_bd <- t23[grepl("^Section", t23$item), ]
+t23_pub <- t23[t23$design == "TITE-gBOIN-ET" & grepl("^Table", t23$item), ]
+t23_cor <- t23[t23$design == "TITE-gBOIN-ET against the corrected program", ]
+cg <- read_result("validation", "compare-with-gboinet.csv")
+cg <- cg[cg$design == "gBOIN-ET", ]
+ctg <- read_result("validation", "compare-with-tite-gboinet.csv")
+ctg <- ctg[ctg$design == "TITE-gBOIN-ET", ]
 

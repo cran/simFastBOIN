@@ -568,6 +568,132 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// gboin_simulate_cpp
+List gboin_simulate_cpp(int n_trials, NumericMatrix cum_prob, NumericVector score, IntegerVector cohort_size, int start_dose, int n_earlystop, bool early_stop_simple, bool extrasafe, double target, double lambda_e, double lambda_d, double cutoff_eli, double offset, bool elim_by_count, IntegerVector b_elim, int max_total_pts);
+RcppExport SEXP _simFastBOIN_gboin_simulate_cpp(SEXP n_trialsSEXP, SEXP cum_probSEXP, SEXP scoreSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_earlystopSEXP, SEXP early_stop_simpleSEXP, SEXP extrasafeSEXP, SEXP targetSEXP, SEXP lambda_eSEXP, SEXP lambda_dSEXP, SEXP cutoff_eliSEXP, SEXP offsetSEXP, SEXP elim_by_countSEXP, SEXP b_elimSEXP, SEXP max_total_ptsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type cum_prob(cum_probSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type score(scoreSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type start_dose(start_doseSEXP);
+    Rcpp::traits::input_parameter< int >::type n_earlystop(n_earlystopSEXP);
+    Rcpp::traits::input_parameter< bool >::type early_stop_simple(early_stop_simpleSEXP);
+    Rcpp::traits::input_parameter< bool >::type extrasafe(extrasafeSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda_e(lambda_eSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda_d(lambda_dSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< bool >::type elim_by_count(elim_by_countSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_elim(b_elimSEXP);
+    Rcpp::traits::input_parameter< int >::type max_total_pts(max_total_ptsSEXP);
+    rcpp_result_gen = Rcpp::wrap(gboin_simulate_cpp(n_trials, cum_prob, score, cohort_size, start_dose, n_earlystop, early_stop_simple, extrasafe, target, lambda_e, lambda_d, cutoff_eli, offset, elim_by_count, b_elim, max_total_pts));
+    return rcpp_result_gen;
+END_RCPP
+}
+// gboin_et_simulate_cpp
+List gboin_et_simulate_cpp(int n_trials, NumericMatrix cum_tox, NumericMatrix cum_resp, NumericVector score_tox, NumericVector score_resp, double resp_cor, IntegerVector cohort_size, int start_dose, int n_earlystop, double lambda1, double lambda2, double eta1, double p_eli, double p_eli_resp, double cutoff_eli, double cutoff_eli_resp, int boinet_compatible);
+RcppExport SEXP _simFastBOIN_gboin_et_simulate_cpp(SEXP n_trialsSEXP, SEXP cum_toxSEXP, SEXP cum_respSEXP, SEXP score_toxSEXP, SEXP score_respSEXP, SEXP resp_corSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_earlystopSEXP, SEXP lambda1SEXP, SEXP lambda2SEXP, SEXP eta1SEXP, SEXP p_eliSEXP, SEXP p_eli_respSEXP, SEXP cutoff_eliSEXP, SEXP cutoff_eli_respSEXP, SEXP boinet_compatibleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type cum_tox(cum_toxSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type cum_resp(cum_respSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type score_tox(score_toxSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type score_resp(score_respSEXP);
+    Rcpp::traits::input_parameter< double >::type resp_cor(resp_corSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type start_dose(start_doseSEXP);
+    Rcpp::traits::input_parameter< int >::type n_earlystop(n_earlystopSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda1(lambda1SEXP);
+    Rcpp::traits::input_parameter< double >::type lambda2(lambda2SEXP);
+    Rcpp::traits::input_parameter< double >::type eta1(eta1SEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli(p_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli_resp(p_eli_respSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli_resp(cutoff_eli_respSEXP);
+    Rcpp::traits::input_parameter< int >::type boinet_compatible(boinet_compatibleSEXP);
+    rcpp_result_gen = Rcpp::wrap(gboin_et_simulate_cpp(n_trials, cum_tox, cum_resp, score_tox, score_resp, resp_cor, cohort_size, start_dose, n_earlystop, lambda1, lambda2, eta1, p_eli, p_eli_resp, cutoff_eli, cutoff_eli_resp, boinet_compatible));
+    return rcpp_result_gen;
+END_RCPP
+}
+// gboin_et_select_obd_cpp
+List gboin_et_select_obd_cpp(IntegerMatrix n_pts, NumericMatrix tox_sum, NumericMatrix resp_sum, NumericMatrix probe, LogicalVector early_stop, double p_eli, double p_eli_resp, double cutoff_eli, double cutoff_eli_resp, int min_obd_sample, int estimate, int method, double target, double tox_upper, double w1, double w2, double t_low, double t_upp, double e_low, double e_upp, double psi00, double psi11, int boinet_compatible);
+RcppExport SEXP _simFastBOIN_gboin_et_select_obd_cpp(SEXP n_ptsSEXP, SEXP tox_sumSEXP, SEXP resp_sumSEXP, SEXP probeSEXP, SEXP early_stopSEXP, SEXP p_eliSEXP, SEXP p_eli_respSEXP, SEXP cutoff_eliSEXP, SEXP cutoff_eli_respSEXP, SEXP min_obd_sampleSEXP, SEXP estimateSEXP, SEXP methodSEXP, SEXP targetSEXP, SEXP tox_upperSEXP, SEXP w1SEXP, SEXP w2SEXP, SEXP t_lowSEXP, SEXP t_uppSEXP, SEXP e_lowSEXP, SEXP e_uppSEXP, SEXP psi00SEXP, SEXP psi11SEXP, SEXP boinet_compatibleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type n_pts(n_ptsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type tox_sum(tox_sumSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type resp_sum(resp_sumSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type probe(probeSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type early_stop(early_stopSEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli(p_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli_resp(p_eli_respSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli_resp(cutoff_eli_respSEXP);
+    Rcpp::traits::input_parameter< int >::type min_obd_sample(min_obd_sampleSEXP);
+    Rcpp::traits::input_parameter< int >::type estimate(estimateSEXP);
+    Rcpp::traits::input_parameter< int >::type method(methodSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< double >::type tox_upper(tox_upperSEXP);
+    Rcpp::traits::input_parameter< double >::type w1(w1SEXP);
+    Rcpp::traits::input_parameter< double >::type w2(w2SEXP);
+    Rcpp::traits::input_parameter< double >::type t_low(t_lowSEXP);
+    Rcpp::traits::input_parameter< double >::type t_upp(t_uppSEXP);
+    Rcpp::traits::input_parameter< double >::type e_low(e_lowSEXP);
+    Rcpp::traits::input_parameter< double >::type e_upp(e_uppSEXP);
+    Rcpp::traits::input_parameter< double >::type psi00(psi00SEXP);
+    Rcpp::traits::input_parameter< double >::type psi11(psi11SEXP);
+    Rcpp::traits::input_parameter< int >::type boinet_compatible(boinet_compatibleSEXP);
+    rcpp_result_gen = Rcpp::wrap(gboin_et_select_obd_cpp(n_pts, tox_sum, resp_sum, probe, early_stop, p_eli, p_eli_resp, cutoff_eli, cutoff_eli_resp, min_obd_sample, estimate, method, target, tox_upper, w1, w2, t_low, t_upp, e_low, e_upp, psi00, psi11, boinet_compatible));
+    return rcpp_result_gen;
+END_RCPP
+}
+// iboin_simulate_cpp
+List iboin_simulate_cpp(int n_trials, NumericVector p_true, IntegerVector cohort_size, int start_dose, int n_earlystop, bool early_stop_simple, bool extrasafe, double target, double cutoff_eli, double offset, IntegerMatrix b_esc, IntegerMatrix b_deesc, IntegerVector b_elim, int max_total_pts);
+RcppExport SEXP _simFastBOIN_iboin_simulate_cpp(SEXP n_trialsSEXP, SEXP p_trueSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_earlystopSEXP, SEXP early_stop_simpleSEXP, SEXP extrasafeSEXP, SEXP targetSEXP, SEXP cutoff_eliSEXP, SEXP offsetSEXP, SEXP b_escSEXP, SEXP b_deescSEXP, SEXP b_elimSEXP, SEXP max_total_ptsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type p_true(p_trueSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type start_dose(start_doseSEXP);
+    Rcpp::traits::input_parameter< int >::type n_earlystop(n_earlystopSEXP);
+    Rcpp::traits::input_parameter< bool >::type early_stop_simple(early_stop_simpleSEXP);
+    Rcpp::traits::input_parameter< bool >::type extrasafe(extrasafeSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type b_esc(b_escSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type b_deesc(b_deescSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_elim(b_elimSEXP);
+    Rcpp::traits::input_parameter< int >::type max_total_pts(max_total_ptsSEXP);
+    rcpp_result_gen = Rcpp::wrap(iboin_simulate_cpp(n_trials, p_true, cohort_size, start_dose, n_earlystop, early_stop_simple, extrasafe, target, cutoff_eli, offset, b_esc, b_deesc, b_elim, max_total_pts));
+    return rcpp_result_gen;
+END_RCPP
+}
+// select_mtd_estimate_cpp
+List select_mtd_estimate_cpp(LogicalMatrix eliminated, IntegerMatrix n_pts, NumericMatrix est_y, NumericMatrix est_n, double target, int min_mtd_sample);
+RcppExport SEXP _simFastBOIN_select_mtd_estimate_cpp(SEXP eliminatedSEXP, SEXP n_ptsSEXP, SEXP est_ySEXP, SEXP est_nSEXP, SEXP targetSEXP, SEXP min_mtd_sampleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< LogicalMatrix >::type eliminated(eliminatedSEXP);
+    Rcpp::traits::input_parameter< IntegerMatrix >::type n_pts(n_ptsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type est_y(est_ySEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type est_n(est_nSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< int >::type min_mtd_sample(min_mtd_sampleSEXP);
+    rcpp_result_gen = Rcpp::wrap(select_mtd_estimate_cpp(eliminated, n_pts, est_y, est_n, target, min_mtd_sample));
+    return rcpp_result_gen;
+END_RCPP
+}
 // tite_boin_simulate_cpp
 List tite_boin_simulate_cpp(int n_trials, NumericVector p_true, IntegerVector cohort_size, int start_dose, int n_earlystop, bool early_stop_simple, bool extrasafe, double target, double cutoff_eli, double offset, IntegerVector b_esc, IntegerVector b_deesc, IntegerVector b_elim, int max_total_pts, int method, double lambda_e, double lambda_d, double max_pending_ratio, int min_completed, double min_follow_up, double window, int accrual, double accrual_rate, int dlt_time, double late_fraction, bool weighted, NumericVector prior_weights, double stream_seed);
 RcppExport SEXP _simFastBOIN_tite_boin_simulate_cpp(SEXP n_trialsSEXP, SEXP p_trueSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_earlystopSEXP, SEXP early_stop_simpleSEXP, SEXP extrasafeSEXP, SEXP targetSEXP, SEXP cutoff_eliSEXP, SEXP offsetSEXP, SEXP b_escSEXP, SEXP b_deescSEXP, SEXP b_elimSEXP, SEXP max_total_ptsSEXP, SEXP methodSEXP, SEXP lambda_eSEXP, SEXP lambda_dSEXP, SEXP max_pending_ratioSEXP, SEXP min_completedSEXP, SEXP min_follow_upSEXP, SEXP windowSEXP, SEXP accrualSEXP, SEXP accrual_rateSEXP, SEXP dlt_timeSEXP, SEXP late_fractionSEXP, SEXP weightedSEXP, SEXP prior_weightsSEXP, SEXP stream_seedSEXP) {
@@ -760,6 +886,127 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// tite_gboin_et_simulate_cpp
+List tite_gboin_et_simulate_cpp(int n_trials, NumericMatrix cum_tox, NumericMatrix cum_resp, NumericVector score_tox, NumericVector score_resp, double resp_cor, IntegerVector cohort_size, int start_dose, int n_earlystop, double lambda1, double lambda2, double eta1, double p_eli, double p_eli_resp, double cutoff_eli, double cutoff_eli_resp, int boinet_compatible, double window, double resp_window, double accrual_rate, int arrival, int event_time, NumericVector shape_t, NumericVector scale_t, NumericVector shape_e, NumericVector scale_e, double min_completed_share);
+RcppExport SEXP _simFastBOIN_tite_gboin_et_simulate_cpp(SEXP n_trialsSEXP, SEXP cum_toxSEXP, SEXP cum_respSEXP, SEXP score_toxSEXP, SEXP score_respSEXP, SEXP resp_corSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_earlystopSEXP, SEXP lambda1SEXP, SEXP lambda2SEXP, SEXP eta1SEXP, SEXP p_eliSEXP, SEXP p_eli_respSEXP, SEXP cutoff_eliSEXP, SEXP cutoff_eli_respSEXP, SEXP boinet_compatibleSEXP, SEXP windowSEXP, SEXP resp_windowSEXP, SEXP accrual_rateSEXP, SEXP arrivalSEXP, SEXP event_timeSEXP, SEXP shape_tSEXP, SEXP scale_tSEXP, SEXP shape_eSEXP, SEXP scale_eSEXP, SEXP min_completed_shareSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type cum_tox(cum_toxSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type cum_resp(cum_respSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type score_tox(score_toxSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type score_resp(score_respSEXP);
+    Rcpp::traits::input_parameter< double >::type resp_cor(resp_corSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type start_dose(start_doseSEXP);
+    Rcpp::traits::input_parameter< int >::type n_earlystop(n_earlystopSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda1(lambda1SEXP);
+    Rcpp::traits::input_parameter< double >::type lambda2(lambda2SEXP);
+    Rcpp::traits::input_parameter< double >::type eta1(eta1SEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli(p_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type p_eli_resp(p_eli_respSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli_resp(cutoff_eli_respSEXP);
+    Rcpp::traits::input_parameter< int >::type boinet_compatible(boinet_compatibleSEXP);
+    Rcpp::traits::input_parameter< double >::type window(windowSEXP);
+    Rcpp::traits::input_parameter< double >::type resp_window(resp_windowSEXP);
+    Rcpp::traits::input_parameter< double >::type accrual_rate(accrual_rateSEXP);
+    Rcpp::traits::input_parameter< int >::type arrival(arrivalSEXP);
+    Rcpp::traits::input_parameter< int >::type event_time(event_timeSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type shape_t(shape_tSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type scale_t(scale_tSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type shape_e(shape_eSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type scale_e(scale_eSEXP);
+    Rcpp::traits::input_parameter< double >::type min_completed_share(min_completed_shareSEXP);
+    rcpp_result_gen = Rcpp::wrap(tite_gboin_et_simulate_cpp(n_trials, cum_tox, cum_resp, score_tox, score_resp, resp_cor, cohort_size, start_dose, n_earlystop, lambda1, lambda2, eta1, p_eli, p_eli_resp, cutoff_eli, cutoff_eli_resp, boinet_compatible, window, resp_window, accrual_rate, arrival, event_time, shape_t, scale_t, shape_e, scale_e, min_completed_share));
+    return rcpp_result_gen;
+END_RCPP
+}
+// uboin_simulate_cpp
+List uboin_simulate_cpp(int n_trials, NumericMatrix p_outcome, int n_cohort, int cohort_size, int start_dose, int n_stage1, int n_stop, NumericVector utility, double prior_a, int max_n, IntegerVector elim, IntegerVector toxic, IntegerVector futile, IntegerVector b_esc, IntegerVector b_deesc);
+RcppExport SEXP _simFastBOIN_uboin_simulate_cpp(SEXP n_trialsSEXP, SEXP p_outcomeSEXP, SEXP n_cohortSEXP, SEXP cohort_sizeSEXP, SEXP start_doseSEXP, SEXP n_stage1SEXP, SEXP n_stopSEXP, SEXP utilitySEXP, SEXP prior_aSEXP, SEXP max_nSEXP, SEXP elimSEXP, SEXP toxicSEXP, SEXP futileSEXP, SEXP b_escSEXP, SEXP b_deescSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type p_outcome(p_outcomeSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cohort(n_cohortSEXP);
+    Rcpp::traits::input_parameter< int >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type start_dose(start_doseSEXP);
+    Rcpp::traits::input_parameter< int >::type n_stage1(n_stage1SEXP);
+    Rcpp::traits::input_parameter< int >::type n_stop(n_stopSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type utility(utilitySEXP);
+    Rcpp::traits::input_parameter< double >::type prior_a(prior_aSEXP);
+    Rcpp::traits::input_parameter< int >::type max_n(max_nSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type elim(elimSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type toxic(toxicSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type futile(futileSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_esc(b_escSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_deesc(b_deescSEXP);
+    rcpp_result_gen = Rcpp::wrap(uboin_simulate_cpp(n_trials, p_outcome, n_cohort, cohort_size, start_dose, n_stage1, n_stop, utility, prior_a, max_n, elim, toxic, futile, b_esc, b_deesc));
+    return rcpp_result_gen;
+END_RCPP
+}
+// uboin_select_cpp
+List uboin_select_cpp(IntegerVector n_outcome, LogicalVector eliminated, NumericVector utility, double prior_a, int max_n, IntegerVector toxic, IntegerVector futile);
+RcppExport SEXP _simFastBOIN_uboin_select_cpp(SEXP n_outcomeSEXP, SEXP eliminatedSEXP, SEXP utilitySEXP, SEXP prior_aSEXP, SEXP max_nSEXP, SEXP toxicSEXP, SEXP futileSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerVector >::type n_outcome(n_outcomeSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type eliminated(eliminatedSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type utility(utilitySEXP);
+    Rcpp::traits::input_parameter< double >::type prior_a(prior_aSEXP);
+    Rcpp::traits::input_parameter< int >::type max_n(max_nSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type toxic(toxicSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type futile(futileSEXP);
+    rcpp_result_gen = Rcpp::wrap(uboin_select_cpp(n_outcome, eliminated, utility, prior_a, max_n, toxic, futile));
+    return rcpp_result_gen;
+END_RCPP
+}
+// waterfall_simulate_cpp
+List waterfall_simulate_cpp(int n_trials, NumericVector p_true, int n_rows, int n_cols, IntegerVector n_cohort, int cohort_size, int n_earlystop, bool titration, bool extrasafe, bool bound_mtd, bool boin_compatible, double target, double cutoff_eli, double offset, double lambda_d, IntegerVector b_esc, IntegerVector b_deesc, IntegerVector b_elim);
+RcppExport SEXP _simFastBOIN_waterfall_simulate_cpp(SEXP n_trialsSEXP, SEXP p_trueSEXP, SEXP n_rowsSEXP, SEXP n_colsSEXP, SEXP n_cohortSEXP, SEXP cohort_sizeSEXP, SEXP n_earlystopSEXP, SEXP titrationSEXP, SEXP extrasafeSEXP, SEXP bound_mtdSEXP, SEXP boin_compatibleSEXP, SEXP targetSEXP, SEXP cutoff_eliSEXP, SEXP offsetSEXP, SEXP lambda_dSEXP, SEXP b_escSEXP, SEXP b_deescSEXP, SEXP b_elimSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n_trials(n_trialsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type p_true(p_trueSEXP);
+    Rcpp::traits::input_parameter< int >::type n_rows(n_rowsSEXP);
+    Rcpp::traits::input_parameter< int >::type n_cols(n_colsSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type n_cohort(n_cohortSEXP);
+    Rcpp::traits::input_parameter< int >::type cohort_size(cohort_sizeSEXP);
+    Rcpp::traits::input_parameter< int >::type n_earlystop(n_earlystopSEXP);
+    Rcpp::traits::input_parameter< bool >::type titration(titrationSEXP);
+    Rcpp::traits::input_parameter< bool >::type extrasafe(extrasafeSEXP);
+    Rcpp::traits::input_parameter< bool >::type bound_mtd(bound_mtdSEXP);
+    Rcpp::traits::input_parameter< bool >::type boin_compatible(boin_compatibleSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    Rcpp::traits::input_parameter< double >::type cutoff_eli(cutoff_eliSEXP);
+    Rcpp::traits::input_parameter< double >::type offset(offsetSEXP);
+    Rcpp::traits::input_parameter< double >::type lambda_d(lambda_dSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_esc(b_escSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_deesc(b_deescSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type b_elim(b_elimSEXP);
+    rcpp_result_gen = Rcpp::wrap(waterfall_simulate_cpp(n_trials, p_true, n_rows, n_cols, n_cohort, cohort_size, n_earlystop, titration, extrasafe, bound_mtd, boin_compatible, target, cutoff_eli, offset, lambda_d, b_esc, b_deesc, b_elim));
+    return rcpp_result_gen;
+END_RCPP
+}
+// waterfall_choose_cpp
+IntegerMatrix waterfall_choose_cpp(NumericVector iso, IntegerVector n_pts, LogicalVector eliminated, double target);
+RcppExport SEXP _simFastBOIN_waterfall_choose_cpp(SEXP isoSEXP, SEXP n_ptsSEXP, SEXP eliminatedSEXP, SEXP targetSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type iso(isoSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type n_pts(n_ptsSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type eliminated(eliminatedSEXP);
+    Rcpp::traits::input_parameter< double >::type target(targetSEXP);
+    rcpp_result_gen = Rcpp::wrap(waterfall_choose_cpp(iso, n_pts, eliminated, target));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_simFastBOIN_backfill_simulate_cpp", (DL_FUNC) &_simFastBOIN_backfill_simulate_cpp, 34},
@@ -782,11 +1029,21 @@ static const R_CallMethodDef CallEntries[] = {
     {"_simFastBOIN_comb_boin12_simulate_cpp", (DL_FUNC) &_simFastBOIN_comb_boin12_simulate_cpp, 28},
     {"_simFastBOIN_comb_boin12_logistic_cpp", (DL_FUNC) &_simFastBOIN_comb_boin12_logistic_cpp, 10},
     {"_simFastBOIN_comb_boin12_select_cpp", (DL_FUNC) &_simFastBOIN_comb_boin12_select_cpp, 21},
+    {"_simFastBOIN_gboin_simulate_cpp", (DL_FUNC) &_simFastBOIN_gboin_simulate_cpp, 16},
+    {"_simFastBOIN_gboin_et_simulate_cpp", (DL_FUNC) &_simFastBOIN_gboin_et_simulate_cpp, 17},
+    {"_simFastBOIN_gboin_et_select_obd_cpp", (DL_FUNC) &_simFastBOIN_gboin_et_select_obd_cpp, 23},
+    {"_simFastBOIN_iboin_simulate_cpp", (DL_FUNC) &_simFastBOIN_iboin_simulate_cpp, 14},
+    {"_simFastBOIN_select_mtd_estimate_cpp", (DL_FUNC) &_simFastBOIN_select_mtd_estimate_cpp, 6},
     {"_simFastBOIN_tite_boin_simulate_cpp", (DL_FUNC) &_simFastBOIN_tite_boin_simulate_cpp, 28},
     {"_simFastBOIN_tite_decision_cpp", (DL_FUNC) &_simFastBOIN_tite_decision_cpp, 15},
     {"_simFastBOIN_tite_boin12_simulate_cpp", (DL_FUNC) &_simFastBOIN_tite_boin12_simulate_cpp, 38},
     {"_simFastBOIN_tite_boin12_interim_cpp", (DL_FUNC) &_simFastBOIN_tite_boin12_interim_cpp, 20},
     {"_simFastBOIN_tite_comb_boin12_simulate_cpp", (DL_FUNC) &_simFastBOIN_tite_comb_boin12_simulate_cpp, 41},
+    {"_simFastBOIN_tite_gboin_et_simulate_cpp", (DL_FUNC) &_simFastBOIN_tite_gboin_et_simulate_cpp, 27},
+    {"_simFastBOIN_uboin_simulate_cpp", (DL_FUNC) &_simFastBOIN_uboin_simulate_cpp, 15},
+    {"_simFastBOIN_uboin_select_cpp", (DL_FUNC) &_simFastBOIN_uboin_select_cpp, 7},
+    {"_simFastBOIN_waterfall_simulate_cpp", (DL_FUNC) &_simFastBOIN_waterfall_simulate_cpp, 18},
+    {"_simFastBOIN_waterfall_choose_cpp", (DL_FUNC) &_simFastBOIN_waterfall_choose_cpp, 4},
     {NULL, NULL, 0}
 };
 

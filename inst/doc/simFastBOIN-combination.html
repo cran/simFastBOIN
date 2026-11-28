@@ -12,7 +12,7 @@
 
 
 
-<title>Drug-combination trials with the BOIN design</title>
+<title>Drug-combination trials with the BOIN and waterfall designs</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -337,8 +337,8 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<h1 class="title toc-ignore">Drug-combination trials with the BOIN
-design</h1>
+<h1 class="title toc-ignore">Drug-combination trials with the BOIN and
+waterfall designs</h1>
 
 
 
@@ -681,8 +681,117 @@ comparison over a wider grid.</p>
 <span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
 <span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">round</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>sel_percent), <span class="dv">2</span>), <span class="fu">unname</span>(reference<span class="sc">$</span>selpercent))</span>
 <span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">round</span>(<span class="fu">unname</span>(ours<span class="sc">$</span>n_pts_dose), <span class="dv">2</span>), <span class="fu">unname</span>(reference<span class="sc">$</span>npatients))</span></code></pre></div>
-<p>The waterfall design of Zhang and Yuan (2016), which searches for the
-whole MTD contour rather than a single MTD, is not provided.</p>
+</div>
+<div id="the-waterfall-design-and-the-mtd-contour" class="section level2">
+<h2>The waterfall design and the MTD contour</h2>
+<p>A dose matrix often holds several combinations with a DLT rate close
+to the target, such as A2B2 and A3B1 in the example of Yan et al. (2020)
+above, and a later trial may choose among them by their efficacy. The
+waterfall design of Zhang and Yuan (2016) looks for the MTD contour, one
+MTD at every level of drug A, by a sequence of subtrials run with the
+single-agent BOIN design. The first subtrial goes up drug A at the
+lowest level of drug B and then along the highest level of drug A,
+<code>A1B1, A2B1, ..., ALB1, ALB2, ..., ALBM</code>. When a subtrial
+ends, its candidate MTD is the combination whose isotonic estimate of
+the DLT rate is closest to the target, and the next subtrial runs along
+the next lower level of drug A, over the second to the last level of
+drug B, starting one level of drug B above the candidate (at the last
+level when the candidate is there). A subtrial ends when
+<code>n_earlystop</code> patients (12 by default) have been treated at
+the combination chosen for its next cohort, or after
+<code>n_cohort</code> cohorts, by default about four patients per
+combination of the subtrial. At the end of the trial the DLT rates are
+smoothed by bivariate isotonic regression, and the MTD of every level of
+drug A is selected, from the highest level to the lowest, so that the
+contour does not turn back.</p>
+<p><code>sim_waterfall()</code> follows <code>BOIN::get.oc.comb()</code>
+with <code>mtd.contour = TRUE</code>, in version 2.7.2 of the BOIN
+package, the implementation by the authors of the article, and draws the
+random numbers in the same order. That function has four rules that the
+article does not describe: a candidate at the lowest level of drug B
+below the highest level of drug A excludes the levels of drug A above it
+and can add a subtrial along its own level, the combinations at higher
+levels of drug B than a candidate are excluded from the selection at its
+level of drug A, the trial ends when a subtrial ends without a
+candidate, and an MTD that is not at a higher level of drug B than the
+MTD of the next higher level of drug A is moved to the level of drug B
+of that MTD, which keeps the contour from turning back. It also drops
+the data of such a subtrial, so that its patients are missing from the
+counts, and it takes the escalation and de-escalation boundaries from
+the default values of <code>p.saf</code> and <code>p.tox</code> whatever
+values are given. The package keeps the data and uses the values given;
+<code>boin_compatible = TRUE</code> drops the data.</p>
+<p>Scenario 9 of the article has three levels of drug A and five of drug
+B, and the cohorts are of three patients.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>p_true_wf <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.04</span>, <span class="fl">0.11</span>, <span class="fl">0.15</span>, <span class="fl">0.30</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>                      <span class="fl">0.03</span>, <span class="fl">0.05</span>, <span class="fl">0.13</span>, <span class="fl">0.30</span>, <span class="fl">0.50</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>                      <span class="fl">0.07</span>, <span class="fl">0.10</span>, <span class="fl">0.30</span>, <span class="fl">0.48</span>, <span class="fl">0.54</span>), <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>wf <span class="ot">&lt;-</span> <span class="fu">sim_waterfall</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> p_true_wf, <span class="at">cohort_size =</span> <span class="dv">3</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>                    <span class="at">n_trials =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">123</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>wf</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; Waterfall drug-combination operating characteristics</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt;   target DLT rate : 0.3</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt;   dose levels     : 3 of drug A, 5 of drug B</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt;   trials          : 2000</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt;   cohorts         : at most 10/6/6 per subtrial, of size 3</span></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt;   max sample size : 66</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="co">#&gt;   lambda_e / _d   : 0.2365 / 0.3585</span></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt;               Item Drug A  B1   B2   B3   B4   B5</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt;  True DLT rate (%)     A1 1.0  4.0 11.0 15.0 30.0</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt;                        A2 3.0  5.0 13.0 30.0 50.0</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt;                        A3 7.0 10.0 30.0 48.0 54.0</span></span>
+<span id="cb10-20"><a href="#cb10-20" tabindex="-1"></a><span class="co">#&gt;   MTD selected (%)     A1 0.0  0.0  0.5 20.4 79.1</span></span>
+<span id="cb10-21"><a href="#cb10-21" tabindex="-1"></a><span class="co">#&gt;                        A2 0.0  0.5 19.2 65.6 14.7</span></span>
+<span id="cb10-22"><a href="#cb10-22" tabindex="-1"></a><span class="co">#&gt;                        A3 1.4 21.1 62.2 14.5  0.6</span></span>
+<span id="cb10-23"><a href="#cb10-23" tabindex="-1"></a><span class="co">#&gt;   Patients treated     A1 3.1  0.0  0.3  3.9 10.5</span></span>
+<span id="cb10-24"><a href="#cb10-24" tabindex="-1"></a><span class="co">#&gt;                        A2 3.3  0.2  3.5  8.7  4.6</span></span>
+<span id="cb10-25"><a href="#cb10-25" tabindex="-1"></a><span class="co">#&gt;                        A3 3.9  6.3  8.4  3.3  0.5</span></span>
+<span id="cb10-26"><a href="#cb10-26" tabindex="-1"></a><span class="co">#&gt;  Patients with DLT     A1 0.0  0.0  0.0  0.6  3.2</span></span>
+<span id="cb10-27"><a href="#cb10-27" tabindex="-1"></a><span class="co">#&gt;                        A2 0.1  0.0  0.5  2.6  2.3</span></span>
+<span id="cb10-28"><a href="#cb10-28" tabindex="-1"></a><span class="co">#&gt;                        A3 0.3  0.6  2.5  1.6  0.3</span></span>
+<span id="cb10-29"><a href="#cb10-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-30"><a href="#cb10-30" tabindex="-1"></a><span class="co">#&gt; No MTD selected at any level of drug A : 0%</span></span>
+<span id="cb10-31"><a href="#cb10-31" tabindex="-1"></a><span class="co">#&gt; Average number of patients             : 60.6</span></span>
+<span id="cb10-32"><a href="#cb10-32" tabindex="-1"></a><span class="co">#&gt; Average number of DLTs                 : 14.6</span></span>
+<span id="cb10-33"><a href="#cb10-33" tabindex="-1"></a><span class="co">#&gt; Average number of subtrials            : 3</span></span>
+<span id="cb10-34"><a href="#cb10-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-35"><a href="#cb10-35" tabindex="-1"></a><span class="co">#&gt; True MTD contour                       : A1B5, A2B4, A3B3</span></span>
+<span id="cb10-36"><a href="#cb10-36" tabindex="-1"></a><span class="co">#&gt;   Trials selecting exactly the contour : 30.8%</span></span>
+<span id="cb10-37"><a href="#cb10-37" tabindex="-1"></a><span class="co">#&gt;   Patients treated on the contour      : 45.6%</span></span>
+<span id="cb10-38"><a href="#cb10-38" tabindex="-1"></a><span class="co">#&gt;   Patients treated above the contour   : 14%</span></span>
+<span id="cb10-39"><a href="#cb10-39" tabindex="-1"></a><span class="co">#&gt;   Patients treated below the contour   : 40.4%</span></span></code></pre></div>
+<p>A trial selects one combination at every level of drug A, so the
+selection percentages of the matrix add up to more than 100. The true
+MTD contour is A1B5, A2B4, A3B3, and 30.8% of the trials select exactly
+these combinations. With <code>boin_compatible = TRUE</code>, the seed 6
+of <code>BOIN::get.oc.comb()</code> and 1,000 trials, the selection
+percentages are those of Table IV of the article:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>wf_article <span class="ot">&lt;-</span> <span class="fu">sim_waterfall</span>(<span class="at">target =</span> <span class="fl">0.30</span>, <span class="at">p_true =</span> p_true_wf,</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>                            <span class="at">cohort_size =</span> <span class="dv">3</span>, <span class="at">n_trials =</span> <span class="dv">1000</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>                            <span class="at">boin_compatible =</span> <span class="cn">TRUE</span>, <span class="at">seed =</span> <span class="dv">6</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">round</span>(wf_article<span class="sc">$</span>sel_percent, <span class="dv">1</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;     B1   B2   B3   B4   B5</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; A1 0.0  0.0  0.8 19.8 79.4</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; A2 0.0  0.3 17.5 67.1 15.1</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; A3 1.6 21.7 61.4 15.1  0.0</span></span></code></pre></div>
+<p><code>sim_waterfall_multi()</code> runs several matrices, and
+<code>waterfall_simulate()</code> and
+<code>waterfall_select_mtd()</code> give the trials and the selection
+separately. The results do not enter <code>oc_results()</code> and
+<code>oc_compare()</code>, whose summaries assume one selected dose per
+trial. The phase I/II extension of the article is not provided.</p>
+<p><code>inst/reproduce/reproduce_Zhang2016.R</code> compares the 398
+cells of Tables IV, V and S1 of the article and of its supporting
+information with <code>sim_waterfall()</code> under these settings, by
+equality with the printed digits: 398 are equal.
+<code>inst/validation/compare-waterfall-with-BOIN.R</code> compares
+every value of the output of
+<code>BOIN::get.oc.comb(mtd.contour = TRUE)</code> with that of
+<code>sim_waterfall()</code> in 20 settings, and 870 of the 870 values
+are equal. The trials also agree exactly with a transcription of that
+function in Python, fed with the same random numbers.</p>
 </div>
 <div id="optimal-dose-combinations" class="section level2">
 <h2>Optimal dose combinations</h2>

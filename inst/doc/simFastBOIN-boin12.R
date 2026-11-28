@@ -85,6 +85,29 @@ colnames(pending) <- c(labels, "Months")
 round(pending, 1)
 
 ## -----------------------------------------------------------------------------
+ut <- uboin_utility_table(3, tox_upper = 0.30, resp_lower = 0.20)
+ut
+
+## -----------------------------------------------------------------------------
+s4 <- uboin_utility_table(3, tox_upper = 0.30, resp_lower = 0.20,
+                          utility = c(0, 15, 25, 100),
+                          prior_resp = c(0.05, 0.05))
+s4_default <- uboin_utility_table(3, tox_upper = 0.30, resp_lower = 0.20,
+                                  utility = c(0, 15, 25, 100))
+s4[s4$admissible != s4_default$admissible, ]
+
+## -----------------------------------------------------------------------------
+oc_u <- sim_uboin(tox_upper = 0.30, resp_lower = 0.20,
+                  p_true = c(0.02, 0.15, 0.30, 0.45, 0.60),
+                  p_resp = c(0.20, 0.65, 0.65, 0.65, 0.65),
+                  n_cohort = 18, cohort_size = 3, resp_assoc = 0.2,
+                  n_trials = 2000, seed = 123)
+oc_u
+
+## ----include = FALSE----------------------------------------------------------
+best_u <- unname(which.max(oc_u$true_utility))
+
+## -----------------------------------------------------------------------------
 scenarios <- list(
   "Scenario 1" = list(p_true = c(0.05, 0.12, 0.27, 0.35, 0.50),
                       p_resp = c(0.20, 0.35, 0.36, 0.37, 0.38)),
@@ -155,4 +178,16 @@ lu_info_select <- lu[lu$source %in% c("Lu 2025 Table 3", "Lu 2025 Table 4") &
                        lu$judgement == "INFO", ]
 
 esc <- read_result("validation", "compare-with-escalation.csv")
+
+z19 <- read_result("reproduce", "reproduce_Zhou2019.csv")
+z19_kind <- ifelse(z19$item %in% c("Table 2", "Table S2") |
+                     startsWith(z19$quantity, "Utility"), "exact",
+                   ifelse(startsWith(z19$quantity, "Admissible"),
+                          "admissible", "simulated"))
+z19_sim <- z19[z19$design == "U-BOIN" & z19_kind == "simulated", ]
+z19_printed <- z19[z19$design == "U-BOIN, rates of Table 3 as printed", ]
+z19_s19 <- z19[z19$design == "U-BOIN, s1 = 9 as in the text", ]
+z19_exact <- z19[z19_kind == "exact", ]
+z19_adm <- z19[z19_kind == "admissible" & z19$design == "U-BOIN", ]
+z19_adm_005 <- z19[z19_kind == "admissible" & z19$design != "U-BOIN", ]
 

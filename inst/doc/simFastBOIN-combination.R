@@ -103,3 +103,29 @@ comb_boin_select_mtd(trials$n_pts[1, , ], trials$n_tox[1, , ], target = 0.25)
 # all.equal(round(unname(ours$sel_percent), 2), unname(reference$selpercent))
 # all.equal(round(unname(ours$n_pts_dose), 2), unname(reference$npatients))
 
+## -----------------------------------------------------------------------------
+p_true_wf <- matrix(c(0.01, 0.04, 0.11, 0.15, 0.30,
+                      0.03, 0.05, 0.13, 0.30, 0.50,
+                      0.07, 0.10, 0.30, 0.48, 0.54), nrow = 3, byrow = TRUE)
+
+wf <- sim_waterfall(target = 0.30, p_true = p_true_wf, cohort_size = 3,
+                    n_trials = 2000, seed = 123)
+wf
+
+## -----------------------------------------------------------------------------
+wf_article <- sim_waterfall(target = 0.30, p_true = p_true_wf,
+                            cohort_size = 3, n_trials = 1000,
+                            boin_compatible = TRUE, seed = 6)
+round(wf_article$sel_percent, 1)
+
+## ----include = FALSE----------------------------------------------------------
+read_result <- function(dir, file) {
+  utils::read.csv(system.file(dir, "results", file, package = "simFastBOIN"),
+                  stringsAsFactors = FALSE)
+}
+zy <- read_result("reproduce", "reproduce_Zhang2016.csv")
+zy_judged <- zy[zy$design == "Waterfall" & zy$judgement != "INFO", ]
+wb <- read_result("validation", "compare-waterfall-with-BOIN.csv")
+wb_judged <- wb[wb$design == "Waterfall", ]
+wb_settings <- nrow(unique(wb_judged[, c("scenario", "configuration")]))
+

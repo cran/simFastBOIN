@@ -47,6 +47,10 @@
 #'     \item{\code{\link{comb_boin_simulate}}}{Raw trial data from the drug-combination engine.}
 #'     \item{\code{\link{comb_boin_select_mtd}}}{Selection of the MTD combination from completed trials.}
 #'     \item{\code{\link{comb_boin_next}}}{The combination for the next cohort of a trial in progress, with print and plot methods.}
+#'     \item{\code{\link{sim_waterfall}}}{Operating characteristics of the waterfall design of Zhang and Yuan (2016), which finds the MTD contour, for one matrix of DLT probabilities.}
+#'     \item{\code{\link{sim_waterfall_multi}}}{The same for several matrices.}
+#'     \item{\code{\link{waterfall_simulate}}}{Raw trial data from the waterfall engine.}
+#'     \item{\code{\link{waterfall_select_mtd}}}{Selection of the MTD contour from completed trials.}
 #'   }
 #'
 #' @section Optimal biological dose (BOIN-ET):
@@ -74,6 +78,15 @@
 #'     \item{\code{\link{sim_tite_boin12}}}{Operating characteristics of the time-to-event TITE-BOIN12 design of Zhou et al. (2022).}
 #'     \item{\code{\link{sim_tite_boin12_multi}}}{The same for several scenarios.}
 #'     \item{\code{\link{tite_boin12_simulate}}}{Raw trial data from the TITE-BOIN12 engine.}
+#'   }
+#'
+#' @section Optimal biological dose (U-BOIN):
+#'   \describe{
+#'     \item{\code{\link{uboin_utility_table}}}{Posterior mean utility and admissibility of a dose for every outcome of its patients, the decision tables of the U-BOIN design of Zhou, Lee and Yuan (2019).}
+#'     \item{\code{\link{sim_uboin}}}{Operating characteristics of U-BOIN for one scenario of DLT and response probabilities, with the selection of the OBD.}
+#'     \item{\code{\link{sim_uboin_multi}}}{The same for several scenarios.}
+#'     \item{\code{\link{uboin_simulate}}}{Raw trial data from the U-BOIN engine.}
+#'     \item{\code{\link{uboin_select_obd}}}{OBD selection from completed trials.}
 #'   }
 #'
 #' @section The 3+3 design:
